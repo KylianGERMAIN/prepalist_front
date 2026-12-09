@@ -33,7 +33,7 @@ export function AddItemForm() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: standardSchemaResolver(schema),
-    defaultValues: { name: "", quantity: undefined, aisle: "OTHER" },
+    defaultValues: { name: "", quantity: undefined, unit: "pièce", aisle: "OTHER" },
   });
 
   async function onSubmit(values: FormValues) {
@@ -66,7 +66,7 @@ export function AddItemForm() {
           />
         </div>
         <div className="w-24">
-          <UnitSelect defaultValue="" {...register("unit")} />
+          <UnitSelect {...register("unit")} />
         </div>
         <div className="min-w-0 flex-1 sm:w-36 sm:flex-none">
           <AisleSelect {...register("aisle")} />
