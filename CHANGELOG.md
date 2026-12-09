@@ -5,6 +5,12 @@ Toutes les évolutions notables du front PrepaList sont documentées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 et le projet respecte le [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.6.1] - 2026-12-09
+
+### Modifié
+
+- **Liste de courses** : un article ajouté à la main part sur l'unité « pièce » au lieu d'aucune.
+
 ## [0.6.0] - 2026-10-05
 
 ### À lire avant de déployer
