@@ -4,9 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MealSummary, PlanSlot } from "@/lib/models";
 import { SlotCell, type NextSlotInfo } from "./slot-cell";
 
-vi.mock("./meals/actions", () => ({ getMeal: vi.fn() }));
+vi.mock("./meals/actions", () => ({ getMeal: vi.fn(), listTags: vi.fn().mockResolvedValue([]) }));
 
-import { getMeal } from "./meals/actions";
+import { getMeal, listTags } from "./meals/actions";
 
 vi.mock("./planner-actions", () => ({
   assignSlot: vi.fn(),
@@ -38,7 +38,7 @@ function renderCell(next: NextSlotInfo | null = NEXT, canCreateMeals = false) {
       next={next ?? undefined}
       canCreateMeals={canCreateMeals}
       onAssign={onAssign}
-      onAway={vi.fn()}
+      onSuggest={vi.fn()} onAway={vi.fn()}
       moveTargets={[]}
       onMove={vi.fn()}
       onClear={vi.fn()}
@@ -214,7 +214,7 @@ async function openDialogAndPickAgain(user: ReturnType<typeof userEvent.setup>) 
 describe("SlotCell — repas à compléter", () => {
   function renderFilled(ingredientCount: number) {
     const slot = { ...EMPTY_SLOT, mealId: "m1", meal: { ...CARBO, ingredientCount } } as PlanSlot;
-    render(<SlotCell slot={slot} next={NEXT} onAssign={vi.fn()} onAway={vi.fn()}
+    render(<SlotCell slot={slot} next={NEXT} onAssign={vi.fn()} onSuggest={vi.fn()} onAway={vi.fn()}
       moveTargets={[]}
       onMove={vi.fn()} onClear={vi.fn()} />);
   }
@@ -234,7 +234,7 @@ describe("SlotCell — dehors", () => {
   it("marque le créneau dehors depuis la modale, et le reporte si l'option est cochée", async () => {
     const onAway = vi.fn();
     const user = userEvent.setup();
-    render(<SlotCell slot={EMPTY_SLOT} next={NEXT} onAssign={vi.fn()} onAway={onAway}
+    render(<SlotCell slot={EMPTY_SLOT} next={NEXT} onAssign={vi.fn()} onSuggest={vi.fn()} onAway={onAway}
       moveTargets={[]}
       onMove={vi.fn()} onClear={vi.fn()} />);
 
@@ -250,7 +250,7 @@ describe("SlotCell — dehors", () => {
         slot={{ ...EMPTY_SLOT, away: true }}
         next={NEXT}
         onAssign={vi.fn()}
-        onAway={vi.fn()}
+        onSuggest={vi.fn()} onAway={vi.fn()}
       moveTargets={[]}
       onMove={vi.fn()}
         onClear={vi.fn()}
@@ -259,5 +259,54 @@ describe("SlotCell — dehors", () => {
 
     expect(screen.getByText("Dehors")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Vider le créneau" })).toBeInTheDocument();
+  });
+});
+
+describe("SlotCell — filtre par tag", () => {
+  it("cherche dans le tag choisi, et le retire au second clic", async () => {
+    vi.mocked(listTags).mockResolvedValue([{ name: "rapide", count: 50 }]);
+    vi.mocked(searchMeals).mockResolvedValue([CARBO]);
+    const user = userEvent.setup();
+    renderCell(NEXT, true);
+    await user.click(screen.getByRole("button", { name: /ajouter/i }));
+    await user.click(await screen.findByRole("combobox"));
+
+    const tag = await screen.findByRole("button", { name: "rapide" });
+    await user.click(tag);
+    await waitFor(() => expect(searchMeals).toHaveBeenLastCalledWith("", "rapide"));
+    expect(tag).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(tag);
+    await waitFor(() => expect(searchMeals).toHaveBeenLastCalledWith("", undefined));
+  });
+});
+
+describe("SlotCell — raccourcis de la carte", () => {
+  const cell = (slot: PlanSlot, suggesting = false) => {
+    const onSuggest = vi.fn();
+    render(<SlotCell slot={slot} next={NEXT} suggesting={suggesting} onSuggest={onSuggest}
+      onAssign={vi.fn()} onAway={vi.fn()} moveTargets={[]} onMove={vi.fn()} onClear={vi.fn()} />);
+    return onSuggest;
+  };
+
+  it("mène au mode cuisine avec les portions du créneau", () => {
+    cell({ ...EMPTY_SLOT, mealId: "m1", meal: CARBO });
+    expect(screen.getByRole("link", { name: "Cuisiner Pâtes carbo" })).toHaveAttribute(
+      "href",
+      "/meals/m1/cook?servings=2",
+    );
+  });
+
+  it("propose un repas sur un créneau vide, sans bouton pour le vider", async () => {
+    const user = userEvent.setup();
+    const onSuggest = cell(EMPTY_SLOT);
+    await user.click(screen.getByRole("button", { name: "Proposer un repas" }));
+    expect(onSuggest).toHaveBeenCalledWith(EMPTY_SLOT);
+    expect(screen.queryByRole("button", { name: "Vider le créneau" })).not.toBeInTheDocument();
+  });
+
+  it("bloque un second tirage tant que le premier est en cours", () => {
+    cell(EMPTY_SLOT, true);
+    expect(screen.getByRole("button", { name: "Proposer un repas" })).toBeDisabled();
   });
 });

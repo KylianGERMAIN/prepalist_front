@@ -35,6 +35,8 @@ Exemple réel, `handleClear` dans `PlanGrid` :
 
 Les valeurs nécessaires à l'annulation (`meal`, `servings`) sont capturées avant la transition. `handleUndo` repasse par le même schéma.
 
+Exception, `handleSuggest` dans `PlanGrid` : le repas est tiré par l'API, donc aucun `dispatch` avant la réponse, et le bouton est désactivé en attendant.
+
 Autres « Annuler » : `handleMove` dans `PlanGrid`, qui rejoue le déplacement en sens inverse ; `removeOne` dans `ShoppingListView`, qui recrée l'article manuel par `addManualItem` ; `checkInStore` dans `ShoppingListView`, qui décoche en mode magasin.
 
 ## `ActionResult` et `errorText`

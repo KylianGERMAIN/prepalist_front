@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, type RefObject } from "react";
+import { useEffect, useRef, useState, useTransition, type RefObject } from "react";
 import { Check, ChevronsUpDown, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,8 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import type { MealSummary } from "@/lib/models";
+import type { MealSummary, TagCount } from "@/lib/models";
+import { listTags } from "./meals/actions";
 import { createQuickMeal, searchMeals } from "./planner-actions";
 
 export function MealCombobox({
@@ -33,6 +34,9 @@ export function MealCombobox({
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(false);
   const [query, setQuery] = useState("");
+  const [tag, setTag] = useState<string>();
+  const [tags, setTags] = useState<TagCount[]>([]);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<MealSummary[]>([]);
   const [itemsFor, setItemsFor] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -42,6 +46,8 @@ export function MealCombobox({
   // tapé avant leur retour créerait un doublon d'un repas existant.
   const canOfferCreate =
     canCreate &&
+    // Un filtre peut masquer le repas qui porte déjà ce nom.
+    !tag &&
     trimmed !== "" &&
     itemsFor === trimmed &&
     !items.some((meal) => meal.name.toLocaleLowerCase("fr") === trimmed.toLocaleLowerCase("fr"));
@@ -70,7 +76,7 @@ export function MealCombobox({
     let stale = false;
     const timer = setTimeout(() => {
       startTransition(async () => {
-        const results = await searchMeals(query.trim());
+        const results = await searchMeals(query.trim(), tag);
         if (!stale) {
           setItems(results);
           setItemsFor(query.trim());
@@ -81,7 +87,13 @@ export function MealCombobox({
       stale = true;
       clearTimeout(timer);
     };
-  }, [query, open]);
+  }, [query, open, tag]);
+
+  useEffect(() => {
+    if (!open || tags.length > 0) return;
+    // Sans les tags, la recherche par nom marche encore.
+    listTags().then(setTags, () => {});
+  }, [open, tags.length]);
 
   return (
     <Popover
@@ -102,12 +114,31 @@ export function MealCombobox({
       <PopoverContent
         className="w-(--anchor-width) max-w-(--available-width) min-w-72 p-0"
         align="start"
+        // Les tags précèdent le champ. Au doigt, `true` évite d'ouvrir le clavier.
+        initialFocus={(type) => (type === "touch" ? true : inputRef.current)}
         // Une fonction court-circuiterait la garde de base-ui qui laisse le focus
         // là où l'utilisateur l'a mis : seul le cas « sélection » le redirige.
         finalFocus={picked && focusAfterSelect ? focusAfterSelect : true}
       >
+        {/* Hors de `Command`, qui prendrait Entrée pour le choix du repas surligné. */}
+        {tags.length > 0 ? (
+          <div role="group" aria-label="Filtrer par tag" className="flex gap-1 overflow-x-auto p-2 pb-1 [scrollbar-width:thin]">
+            {tags.map(({ name }) => (
+              <Button
+                key={name}
+                type="button"
+                size="xs"
+                variant={tag === name ? "default" : "secondary"}
+                aria-pressed={tag === name}
+                onClick={() => setTag(tag === name ? undefined : name)}
+              >
+                {name}
+              </Button>
+            ))}
+          </div>
+        ) : null}
         <Command shouldFilter={false}>
-          <CommandInput placeholder="Rechercher un repas…" value={query} onValueChange={setQuery} />
+          <CommandInput ref={inputRef} placeholder="Rechercher un repas…" value={query} onValueChange={setQuery} />
           <CommandList>
             <CommandEmpty>{pending ? "Recherche…" : "Aucun repas."}</CommandEmpty>
             <CommandGroup>

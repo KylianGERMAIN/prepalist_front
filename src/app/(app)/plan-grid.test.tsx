@@ -7,18 +7,19 @@ import { PlanGrid } from "./plan-grid";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
-vi.mock("./meals/actions", () => ({ getMeal: vi.fn() }));
+vi.mock("./meals/actions", () => ({ getMeal: vi.fn(), listTags: vi.fn().mockResolvedValue([]) }));
 
 vi.mock("./planner-actions", () => ({
   assignSlot: vi.fn(),
   setSlotAway: vi.fn(),
   moveSlot: vi.fn(),
+  suggestMeal: vi.fn(),
   searchMeals: vi.fn(),
   generatePlan: vi.fn(),
   clearPlan: vi.fn(),
 }));
 
-import { assignSlot, moveSlot, searchMeals, setSlotAway } from "./planner-actions";
+import { assignSlot, moveSlot, searchMeals, setSlotAway, suggestMeal } from "./planner-actions";
 
 const CARBO = { id: "m1", name: "Pâtes carbo", tags: [] } as unknown as MealSummary;
 
@@ -148,5 +149,54 @@ describe("PlanGrid — aussi pour le créneau suivant", () => {
     await user.keyboard("{Enter}");
 
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
+  });
+});
+
+describe("PlanGrid — autre idée", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(suggestMeal).mockResolvedValue({ ok: true, mealName: "Wraps" });
+    vi.mocked(assignSlot).mockResolvedValue({ ok: true });
+    vi.mocked(setSlotAway).mockResolvedValue({ ok: true });
+  });
+
+  const undo = async () => {
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith("Nouvelle idée : Wraps", expect.anything()),
+    );
+    const { action } = vi.mocked(toast.success).mock.calls[0][1] as unknown as {
+      action: { onClick: () => void };
+    };
+    action.onClick();
+  };
+
+  it("annule en remettant le repas et ses portions", async () => {
+    const plan = planOfDays(1);
+    plan.slots[0] = { ...plan.slots[0], mealId: "m1", meal: CARBO, servings: 3 };
+    const user = userEvent.setup();
+    render(<PlanGrid plan={plan} todayIndex={null} />);
+
+    await user.click(screen.getByRole("button", { name: "Autre idée" }));
+    expect(suggestMeal).toHaveBeenCalledWith("0-LUNCH");
+    await undo();
+
+    await waitFor(() => expect(assignSlot).toHaveBeenCalledWith("0-LUNCH", "m1", 3));
+  });
+
+  it("annule en remettant le créneau vide ou « dehors »", async () => {
+    const plan = planOfDays(1);
+    plan.slots[0] = { ...plan.slots[0], away: true };
+    const user = userEvent.setup();
+    render(<PlanGrid plan={plan} todayIndex={null} />);
+
+    const [away, empty] = screen.getAllByRole("button", { name: "Proposer un repas" });
+    await user.click(away);
+    await undo();
+    await waitFor(() => expect(setSlotAway).toHaveBeenCalledWith("0-LUNCH", false));
+
+    vi.mocked(toast.success).mockClear();
+    await user.click(empty);
+    await undo();
+    await waitFor(() => expect(assignSlot).toHaveBeenCalledWith("0-DINNER", null));
   });
 });

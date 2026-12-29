@@ -7,7 +7,12 @@ et le projet respecte le [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+**Requiert l'API qui porte `POST /plan/slots/:slotId/suggest`, à déployer avant.**
+
 ### Ajouté
+
+- **« Autre idée »** : sur chaque créneau, un bouton tire un autre repas, avec « Annuler ».
+- **Choix d'un repas** : filtre par tag, et 50 repas proposés au lieu de 20.
 
 - **Mode cuisine** : depuis un créneau ou une fiche, quantités calculées pour tes portions, étapes à cocher, écran qui reste allumé et note à la fin.
 
