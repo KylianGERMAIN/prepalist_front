@@ -78,6 +78,22 @@
   --chart-4: oklch(0.7 0.01 264);
   --chart-5: oklch(0.8 0.008 264);
   --radius: 0.5rem;
+  --food-red: oklch(0.63 0.2 28);
+  --food-red-deep: oklch(0.52 0.18 27);
+  --food-orange: oklch(0.72 0.17 52);
+  --food-orange-deep: oklch(0.62 0.17 45);
+  --food-yellow: oklch(0.85 0.16 90);
+  --food-yellow-deep: oklch(0.77 0.15 78);
+  --food-cream: oklch(0.96 0.03 88);
+  --food-cream-deep: oklch(0.88 0.05 82);
+  --food-green: oklch(0.64 0.15 142);
+  --food-green-deep: oklch(0.5 0.12 145);
+  --food-brown: oklch(0.6 0.08 60);
+  --food-brown-deep: oklch(0.47 0.07 52);
+  --food-purple: oklch(0.55 0.15 335);
+  --pan: oklch(0.33 0.012 264);
+  --pan-deep: oklch(0.25 0.012 264);
+  --pan-rim: oklch(0.5 0.015 264);
   --sidebar: oklch(0.985 0.002 264);
   --sidebar-foreground: oklch(0.22 0.01 264);
   --sidebar-primary: oklch(0.27 0.008 264);
@@ -89,6 +105,9 @@
 }
 
 .dark {
+  --pan: oklch(0.42 0.014 264);
+  --pan-deep: oklch(0.32 0.012 264);
+  --pan-rim: oklch(0.62 0.015 264);
   --background: oklch(0.205 0.006 264);
   --foreground: oklch(0.95 0.004 264);
   --card: oklch(0.255 0.007 264);

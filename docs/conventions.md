@@ -100,6 +100,7 @@ src/
     (app)/                zone connectée : planner (/), meals/, shopping-list/, settings/
       *actions.ts         Server Actions de l'écran ("use server") : planner-actions.ts, meals/actions.ts…
       *-utils.ts          logique pure (reducers, formatage)
+    welcome/              page d'accueil des visiteurs, servie sur / par le proxy
     api/auth/*/route.ts   Route Handlers login, register, logout
     globals.css           tokens de thème, variantes Tailwind
   components/

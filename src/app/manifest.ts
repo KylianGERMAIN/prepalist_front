@@ -7,7 +7,9 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "PrepaList",
     description: "Planifie tes repas et ta liste de courses.",
     lang: "fr",
-    start_url: "/",
+    id: "/",
+    // Et non "/", qui montrerait la page d'accueil une fois la session expirée ; connecté, le proxy y ramène.
+    start_url: "/login",
     display: "standalone",
     background_color: "#fcfcfd",
     theme_color: "#fcfcfd",
