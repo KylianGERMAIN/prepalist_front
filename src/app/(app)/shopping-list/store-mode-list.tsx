@@ -96,9 +96,9 @@ function StoreRow({
         >
           {item.checked ? <Check className="size-4" /> : null}
         </span>
-        <span className={cn("flex-1", item.checked && "text-muted-foreground line-through")}>{item.name}</span>
+        <span className={cn("min-w-0 flex-1 wrap-anywhere", item.checked && "text-muted-foreground line-through")}>{item.name}</span>
         {quantity ? (
-          <span className={cn("text-right tabular-nums text-muted-foreground", item.checked && "line-through")}>
+          <span className={cn("shrink-0 text-right whitespace-nowrap tabular-nums text-muted-foreground", item.checked && "line-through")}>
             {quantity}
             {used ? <span className="block text-sm">{used}</span> : null}
           </span>

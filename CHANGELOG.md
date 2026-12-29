@@ -14,12 +14,20 @@ et le projet respecte le [Semantic Versioning](https://semver.org/lang/fr/).
 - **App installable** : icône sur l'écran d'accueil et ouverture en plein écran.
 - **« Autre idée »** : sur chaque créneau, un bouton tire un autre repas, avec « Annuler ».
 - **Choix d'un repas** : filtre par tag, et 50 repas proposés au lieu de 20.
-
 - **Mode cuisine** : depuis un créneau ou une fiche, quantités calculées pour tes portions, étapes à cocher, écran qui reste allumé et note à la fin.
 
 ### Modifié
 
 - **Liste de courses** : un article vendu entier s'affiche à la quantité à acheter (« 1 rouleau », avec « 0,25 utilisé » dessous), partage compris.
+- **Modales** : Entrée valide directement, le focus est posé sur le bouton de validation, suppressions comprises.
+- **Boutons et champs** : plus grands au doigt, sans changement à la souris.
+
+### Corrigé
+
+- **Modales** : elles défilent au lieu de sortir de l'écran, et leur contenu ne les élargit plus (« Modifier le repas » était coupé sur téléphone).
+- **Repas** : sur téléphone, note, tags et actions tiennent dans l'écran, sans défilement horizontal.
+- **Petits écrans (320 px)** : l'en-tête et la liste de courses ne débordent plus.
+- **Notifications** : elles ne couvrent plus la barre de navigation du bas.
 
 ## [0.6.1] - 2026-12-09
 

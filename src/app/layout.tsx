@@ -33,7 +33,8 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}
-          <Toaster />
+          {/* Au-dessus de la barre de navigation du bas. */}
+          <Toaster mobileOffset={{ bottom: "4.5rem" }} />
         </ThemeProvider>
       </body>
     </html>

@@ -24,7 +24,7 @@ import { readAlsoNext, writeAlsoNext } from "./planner-utils";
 import { NativeSelect } from "@/components/ui/native-select";
 
 const QUICK_ACTION =
-  "rounded p-0.5 text-muted-foreground hover:bg-muted [@media(hover:none)]:p-2.5";
+  "rounded p-0.5 text-muted-foreground hover:bg-muted [@media(hover:none)]:max-lg:p-2.5 [@media(hover:none)]:lg:p-1.5";
 const SLOT_LABEL = { LUNCH: "Midi", DINNER: "Soir" } as const;
 
 export type NextSlotInfo = {
@@ -81,7 +81,7 @@ export function SlotCell({
   return (
     <div className="group relative flex min-w-0 flex-1 flex-col">
       {/* Au doigt, la barre est toujours visible : sous la carte, elle ne cache pas le nom. */}
-      <div className="absolute right-1 top-1 z-10 flex gap-0.5 rounded-md bg-card/95 p-0.5 opacity-0 shadow-sm ring-1 ring-border backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:order-last [@media(hover:none)]:mt-1 [@media(hover:none)]:gap-2 [@media(hover:none)]:self-start [@media(hover:none)]:opacity-100 [@media(hover:none)]:shadow-none [@media(hover:none)]:ring-0">
+      <div className="absolute right-1 top-1 z-10 flex gap-0.5 rounded-md bg-card/95 p-0.5 opacity-0 shadow-sm ring-1 ring-border backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:order-last [@media(hover:none)]:mt-1 [@media(hover:none)]:max-lg:gap-2 [@media(hover:none)]:self-start [@media(hover:none)]:opacity-100 [@media(hover:none)]:shadow-none [@media(hover:none)]:ring-0">
         {meal && (
           <Link
             href={cookHref(meal.id, slot.servings)}
@@ -187,7 +187,7 @@ export function SlotCell({
             </button>
           }
         />
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="sm:max-w-sm" initialFocus={selected ? submitRef : undefined}>
           <DialogHeader>
             <DialogTitle>
               {SLOT_LABEL[slot.slot]} — assigner un repas
@@ -217,7 +217,7 @@ export function SlotCell({
                   mealId={selected.id}
                   servings={servings}
                   trigger={
-                    <button type="button" className="text-xs text-muted-foreground underline-offset-4 hover:underline">
+                    <button type="button" className="text-xs text-muted-foreground underline-offset-4 hover:underline pointer-coarse:py-2">
                       Voir la fiche
                     </button>
                   }
@@ -272,7 +272,7 @@ export function SlotCell({
               <button
                 type="button"
                 onClick={() => setShowMove(true)}
-                className="hidden text-xs text-muted-foreground underline-offset-4 hover:underline sm:inline"
+                className="hidden text-xs text-muted-foreground underline-offset-4 hover:underline pointer-coarse:py-2 sm:inline"
               >
                 Déplacer vers un autre créneau…
               </button>
@@ -339,7 +339,7 @@ export function SlotCell({
                 <MapPin className="size-4" />
                 Je mange dehors
               </Button>
-              <Button ref={submitRef} type="submit" disabled={!selected}>
+              <Button ref={submitRef} type="submit" className="focus:ring-3 focus:ring-ring/50" disabled={!selected}>
                 Enregistrer
               </Button>
             </DialogFooter>

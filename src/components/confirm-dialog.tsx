@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type ReactElement } from "react";
+import { useRef, useState, useTransition, type ReactElement } from "react";
 import {
   Dialog,
   DialogContent,
@@ -27,6 +27,7 @@ export function ConfirmDialog({
   onConfirm: () => void | Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
+  const confirmRef = useRef<HTMLButtonElement>(null);
   const [pending, startTransition] = useTransition();
 
   function handleConfirm() {
@@ -39,7 +40,7 @@ export function ConfirmDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={trigger} />
-      <DialogContent>
+      <DialogContent initialFocus={confirmRef}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}
@@ -48,7 +49,13 @@ export function ConfirmDialog({
           <Button variant="outline" onClick={() => setOpen(false)} disabled={pending}>
             Annuler
           </Button>
-          <Button variant="destructive" onClick={handleConfirm} disabled={pending}>
+          <Button
+            ref={confirmRef}
+            variant="destructive"
+            className="focus:ring-3 focus:ring-destructive/40"
+            onClick={handleConfirm}
+            disabled={pending}
+          >
             {pending ? "…" : confirmLabel}
           </Button>
         </DialogFooter>

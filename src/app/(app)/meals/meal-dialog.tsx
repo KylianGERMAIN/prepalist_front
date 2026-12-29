@@ -164,7 +164,7 @@ export function MealDialog({
           )
         }
       />
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{mode === "edit" ? "Modifier le repas" : "Nouveau repas"}</DialogTitle>
         </DialogHeader>
@@ -230,8 +230,8 @@ export function MealDialog({
               </div>
 
               {lines.fields.map((row, index) => (
-                <div key={row.id} className="flex items-start gap-2">
-                  <div className="flex-1">
+                <div key={row.id} className="flex flex-wrap items-start gap-2 sm:flex-nowrap">
+                  <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                     <IngredientCombobox
                       // eslint-disable-next-line react-hooks/incompatible-library -- React Compiler n'est pas activé sur ce projet
                       value={watch(`ingredients.${index}.ingredientId`)}
@@ -264,7 +264,7 @@ export function MealDialog({
                     />
                     <FieldError message={errors.ingredients?.[index]?.quantity?.message} />
                   </div>
-                  <div className="w-24">
+                  <div className="min-w-0 flex-1 sm:w-24 sm:flex-none">
                     <UnitSelect
                       current={watch(`ingredients.${index}.unit`)}
                       {...register(`ingredients.${index}.unit`)}

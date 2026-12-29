@@ -53,7 +53,7 @@ export function MealDetailsDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={trigger} />
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{meal?.id === mealId ? meal.name : "Fiche repas"}</DialogTitle>
         </DialogHeader>
