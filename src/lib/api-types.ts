@@ -211,6 +211,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/meals/pending/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nombre de recettes à valider (admin uniquement) */
+        get: operations["MealsController_countPending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meals/{id}/copy": {
         parameters: {
             query?: never;
@@ -658,6 +675,9 @@ export interface components {
             /** @description Recettes du catalogue au nom proche : doublons possibles. */
             similar: components["schemas"]["SimilarMealDto"][];
         };
+        PendingCountDto: {
+            count: number;
+        };
         MealIngredientDto: {
             ingredientId: string;
             quantity: number;
@@ -720,6 +740,11 @@ export interface components {
             /** @description Procédé, astuces. Espaces de bord retirés ; une chaîne vide ou blanche vaut null. */
             description?: string | null;
             ingredients?: components["schemas"]["MealIngredientDto"][];
+            /**
+             * Format: date-time
+             * @description Exigé sur une recette en attente : celui de la file, 409 si elle a été reproposée depuis
+             */
+            submittedAt?: string;
         };
         UpdateMealStateDto: {
             rating?: number | null;
@@ -1161,6 +1186,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PendingMealDto"][];
+                };
+            };
+        };
+    };
+    MealsController_countPending: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingCountDto"];
                 };
             };
         };
