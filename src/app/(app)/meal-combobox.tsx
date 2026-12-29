@@ -37,8 +37,9 @@ export function MealCombobox({
   const [tag, setTag] = useState<string>();
   const [tags, setTags] = useState<TagCount[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<MealSummary[]>([]);
-  const [itemsFor, setItemsFor] = useState<string | null>(null);
+  const [itemsFor, setItemsFor] = useState<{ query: string; tag?: string } | null>(null);
   const [pending, startTransition] = useTransition();
   const [creating, startCreating] = useTransition();
   const trimmed = query.trim();
@@ -48,8 +49,9 @@ export function MealCombobox({
     canCreate &&
     // Un filtre peut masquer le repas qui porte déjà ce nom.
     !tag &&
+    !itemsFor?.tag &&
     trimmed !== "" &&
-    itemsFor === trimmed &&
+    itemsFor?.query === trimmed &&
     !items.some((meal) => meal.name.toLocaleLowerCase("fr") === trimmed.toLocaleLowerCase("fr"));
 
   function pick(meal: MealSummary) {
@@ -79,7 +81,7 @@ export function MealCombobox({
         const results = await searchMeals(query.trim(), tag);
         if (!stale) {
           setItems(results);
-          setItemsFor(query.trim());
+          setItemsFor({ query: query.trim(), tag });
         }
       });
     }, 200);
@@ -112,17 +114,18 @@ export function MealCombobox({
         }
       />
       <PopoverContent
+        ref={popupRef}
         className="w-(--anchor-width) max-w-(--available-width) min-w-72 gap-0 p-0"
         align="start"
-        // Les tags précèdent le champ. Au doigt, `true` évite d'ouvrir le clavier.
-        initialFocus={(type) => (type === "touch" ? true : inputRef.current)}
+        // Les tags précèdent le champ. Au doigt, viser le champ ouvrirait le clavier.
+        initialFocus={(type) => (type === "touch" ? popupRef.current : inputRef.current)}
         // Une fonction court-circuiterait la garde de base-ui qui laisse le focus
         // là où l'utilisateur l'a mis : seul le cas « sélection » le redirige.
         finalFocus={picked && focusAfterSelect ? focusAfterSelect : true}
       >
         {/* Hors de `Command`, qui prendrait Entrée pour le choix du repas surligné. */}
         {tags.length > 0 ? (
-          <div role="group" aria-label="Filtrer par tag" className="flex gap-1 overflow-x-auto p-2 pb-1 [scrollbar-width:thin]">
+          <div role="group" aria-label="Filtrer par tag" className="flex shrink-0 gap-1 overflow-x-auto p-2 pb-1 [scrollbar-width:thin]">
             {tags.map(({ name }) => (
               <Button
                 key={name}

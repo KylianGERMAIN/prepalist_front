@@ -281,6 +281,37 @@ describe("SlotCell — filtre par tag", () => {
   });
 });
 
+describe("SlotCell — validation au clavier", () => {
+  it("met le focus sur Enregistrer quand un repas est déjà choisi", async () => {
+    const user = userEvent.setup();
+    render(<SlotCell slot={{ ...EMPTY_SLOT, mealId: "m1", meal: CARBO }} next={NEXT} onSuggest={vi.fn()}
+      onAssign={vi.fn()} onAway={vi.fn()} moveTargets={[]} onMove={vi.fn()} onClear={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: /Pâtes carbo.*portion/ }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Enregistrer" })).toHaveFocus());
+  });
+});
+
+describe("SlotCell — création après un filtre", () => {
+  it("ne propose pas de créer tant que la recherche sans tag n'a pas répondu", async () => {
+    vi.mocked(listTags).mockResolvedValue([{ name: "rapide", count: 50 }]);
+    vi.mocked(searchMeals).mockResolvedValue([]);
+    const user = userEvent.setup();
+    renderCell(NEXT, true);
+    await user.click(screen.getByRole("button", { name: /ajouter/i }));
+    await user.click(await screen.findByRole("combobox"));
+    const tag = await screen.findByRole("button", { name: "rapide" });
+    await user.click(tag);
+    await user.type(screen.getByPlaceholderText("Rechercher un repas…"), "Quiche");
+    await waitFor(() => expect(searchMeals).toHaveBeenLastCalledWith("Quiche", "rapide"));
+    await screen.findByText(/^Aucun/);
+
+    vi.mocked(searchMeals).mockReturnValue(new Promise(() => {}));
+    await user.click(tag);
+    await waitFor(() => expect(searchMeals).toHaveBeenLastCalledWith("Quiche", undefined));
+    expect(screen.queryByRole("option", { name: /Créer/ })).not.toBeInTheDocument();
+  });
+});
+
 describe("SlotCell — raccourcis de la carte", () => {
   const cell = (slot: PlanSlot, suggesting = false) => {
     const onSuggest = vi.fn();

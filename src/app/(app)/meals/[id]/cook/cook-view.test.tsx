@@ -5,6 +5,7 @@ import type { Meal } from "@/lib/models";
 import { CookView } from "./cook-view";
 
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ back: vi.fn() }) }));
 vi.mock("../../actions", () => ({ setMealState: vi.fn() }));
 
 import { toast } from "sonner";
