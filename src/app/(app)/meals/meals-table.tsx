@@ -51,8 +51,9 @@ export function MealsTable({ meals, isAdmin }: { meals: MealSummary[]; isAdmin: 
   }
 
   return (
-    <Table>
-      <TableHeader>
+    // Sous `sm`, chaque ligne devient un bloc : nom et note, puis tags et actions.
+    <Table className="max-sm:block">
+      <TableHeader className="max-sm:sr-only">
         <TableRow>
           <TableHead className="text-xs uppercase tracking-wider text-muted-foreground">Nom</TableHead>
           <TableHead className="text-xs uppercase tracking-wider text-muted-foreground">Tags</TableHead>
@@ -61,7 +62,7 @@ export function MealsTable({ meals, isAdmin }: { meals: MealSummary[]; isAdmin: 
           )}
         </TableRow>
       </TableHeader>
-      <TableBody>
+      <TableBody className="max-sm:block">
         {optimisticMeals.map((meal) => (
           <MealRow
             key={meal.id}
@@ -111,9 +112,9 @@ function MealRow({
   onRate: (rating: number | null) => void;
 }) {
   return (
-    <TableRow>
-      <TableCell className="font-medium">
-        <span className="flex items-center gap-1">
+    <TableRow className="max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:py-1">
+      <TableCell className="font-medium whitespace-normal max-sm:w-full">
+        <span className="flex items-center gap-2">
           <MealDetailsDialog
             mealId={meal.id}
             trigger={
@@ -128,8 +129,8 @@ function MealRow({
           <RatingSelect mealName={meal.name} rating={meal.rating} onRate={onRate} />
         </span>
       </TableCell>
-      <TableCell>
-        <span className="flex flex-wrap gap-1">
+      <TableCell className="whitespace-normal max-sm:min-w-0 max-sm:flex-1">
+        <span className="flex flex-wrap gap-1 pointer-coarse:gap-2">
           {meal.ingredientCount === 0 ? <IncompleteBadge /> : null}
           {meal.tags.map((tag) => (
             <Badge

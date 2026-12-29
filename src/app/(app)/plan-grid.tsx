@@ -20,7 +20,7 @@ import { ClearPlanButton, GeneratePlanButton } from "./plan-actions";
 import { SlotCell, type NextSlotInfo } from "./slot-cell";
 import { DndSlot, slotKeyboardCoordinates } from "./planner-dnd";
 import { DayStrip, useIsMobile, useVisibleDay } from "./day-strip";
-import { assignSlot, moveSlot, setSlotAway } from "./planner-actions";
+import { assignSlot, moveSlot, setSlotAway, suggestMeal } from "./planner-actions";
 import { dayLabel, dayName, nextSlotOf, slotsReducer } from "./planner-utils";
 
 // Inatteignable en pratique : le back crée toujours les deux créneaux d'un jour.
@@ -48,6 +48,7 @@ export function PlanGrid({
 }) {
   const [optimisticSlots, dispatch] = useOptimistic(plan.slots, slotsReducer);
   const [, startTransition] = useTransition();
+  const [suggesting, setSuggesting] = useState<string[]>([]);
 
   function handleUndo(slotId: string, meal: MealSummary, servings: number) {
     startTransition(async () => {
@@ -72,6 +73,37 @@ export function PlanGrid({
       } else {
         toast.success("Créneau vidé");
       }
+    });
+  }
+
+  // Le repas tiré n'est connu qu'à la réponse : rien d'optimiste, le bouton attend.
+  function handleSuggest(slot: PlanSlot) {
+    const { meal, servings, away } = slot;
+    setSuggesting((ids) => [...ids, slot.id]);
+    startTransition(async () => {
+      const res = await suggestMeal(slot.id);
+      setSuggesting((ids) => ids.filter((id) => id !== slot.id));
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success(`Nouvelle idée : ${res.mealName}`, {
+        action: {
+          label: "Annuler",
+          onClick: () => {
+            if (meal) handleUndo(slot.id, meal, servings);
+            else restoreEmpty(slot.id, away);
+          },
+        },
+      });
+    });
+  }
+
+  function restoreEmpty(slotId: string, away: boolean) {
+    startTransition(async () => {
+      dispatch({ type: away ? "setAway" : "clear", slotId });
+      const res = away ? await setSlotAway(slotId, false) : await assignSlot(slotId, null);
+      if (!res.ok) toast.error(res.error);
     });
   }
 
@@ -292,6 +324,8 @@ export function PlanGrid({
                         moveTargets={moveTargets}
                         onAssign={handleAssign}
                         onAway={handleAway}
+                        onSuggest={handleSuggest}
+                        suggesting={suggesting.includes(lunch.id)}
                         onMove={handleMove}
                         onClear={handleClear}
                       />
@@ -308,6 +342,8 @@ export function PlanGrid({
                         moveTargets={moveTargets}
                         onAssign={handleAssign}
                         onAway={handleAway}
+                        onSuggest={handleSuggest}
+                        suggesting={suggesting.includes(dinner.id)}
                         onMove={handleMove}
                         onClear={handleClear}
                       />

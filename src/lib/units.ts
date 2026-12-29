@@ -29,6 +29,13 @@ export function asUnit(value: string): Unit | undefined {
 // singulier tient jusqu'à 2 exclu, donc « 1,5 tranche » et non « 1,5 tranches ».
 const plural = new Intl.PluralRules("fr");
 
+/** Unités qui se pèsent ou se dosent ; les autres s'achètent entières. */
+const DIVISIBLE = new Set<string>(["g", "ml", "c.à.s", "c.à.c"] satisfies Unit[]);
+
+export function isSoldWhole(unit: string | null): boolean {
+  return !!unit && !DIVISIBLE.has(unit) && unit in PLURAL;
+}
+
 /** Une unité antérieure au jeu fermé est rendue telle quelle. */
 export function formatUnit(quantity: number | null, unit: string | null): string {
   if (!unit) return "";

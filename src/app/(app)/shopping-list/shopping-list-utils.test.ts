@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { ShoppingListItem } from "@/lib/models";
 import { AISLES } from "@/lib/aisles";
-import { formatListAsText, groupByAisle, shoppingItemsReducer, sortItems } from "./shopping-list-utils";
+import {
+  formatListAsText,
+  groupByAisle,
+  quantityLabel,
+  shoppingItemsReducer,
+  sortItems,
+  usedLabel,
+} from "./shopping-list-utils";
 
 function item(overrides: Partial<ShoppingListItem> = {}): ShoppingListItem {
   return {
@@ -84,6 +91,24 @@ describe("shoppingItemsReducer — suppressions et quantité", () => {
   });
 });
 
+describe("quantityLabel et usedLabel", () => {
+  it.each([
+    [0.25, "rouleau", "1 rouleau", "0,25 utilisé"],
+    [1.25, "pièce", "2 pièces", "1,25 utilisé"],
+    [2, "boîte", "2 boîtes", null],
+    // Un cumul flottant ne doit pas faire acheter une pièce de trop.
+    [1.0000000002, "pièce", "1 pièce", null],
+    [62.5, "g", "62,5 g", null],
+    [0.5, "c.à.s", "0,5 c.à.s", null],
+    // Unité libre d'avant le jeu fermé : on ignore si elle se vend entière.
+    [0.5, "botte", "0,5 botte", null],
+    [null, "pièce", "pièce", null],
+  ])("%s %s → %s", (quantity, unit, label, used) => {
+    expect(quantityLabel(item({ quantity, unit }))).toBe(label);
+    expect(usedLabel(item({ quantity, unit }))).toBe(used);
+  });
+});
+
 describe("sortItems", () => {
   it("trie par nom (fr) sans muter l'entrée", () => {
     const input = [item({ id: "a", name: "Œufs" }), item({ id: "b", name: "Ail" })];
@@ -118,7 +143,7 @@ describe("formatListAsText", () => {
         "Courses — 4 articles",
         "",
         "- Crème — 20 c.à.s",
-        "- Oignon — 0,5 pièce",
+        "- Oignon — 1 pièce",
         "- Sel",
         "- Tomate — 2 pièces",
       ].join("\n"),

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { z } from "zod";
@@ -85,6 +85,7 @@ export function MealDialog({
   trigger?: ReactElement;
 }) {
   const [open, setOpen] = useState(false);
+  const submitRef = useRef<HTMLButtonElement>(null);
   const [loading, setLoading] = useState(false);
   const [tagSuggestions, setTagSuggestions] = useState<TagCount[]>([]);
   const {
@@ -152,6 +153,11 @@ export function MealDialog({
     }
   }
 
+  // Le chargement laisse le focus sur la croix, où Entrée fermerait sans enregistrer.
+  useEffect(() => {
+    if (open && !loading && mode === "edit") submitRef.current?.focus({ preventScroll: true });
+  }, [open, loading, mode]);
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
@@ -164,7 +170,7 @@ export function MealDialog({
           )
         }
       />
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{mode === "edit" ? "Modifier le repas" : "Nouveau repas"}</DialogTitle>
         </DialogHeader>
@@ -230,8 +236,8 @@ export function MealDialog({
               </div>
 
               {lines.fields.map((row, index) => (
-                <div key={row.id} className="flex items-start gap-2">
-                  <div className="flex-1">
+                <div key={row.id} className="flex flex-wrap items-start gap-2 sm:flex-nowrap">
+                  <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                     <IngredientCombobox
                       // eslint-disable-next-line react-hooks/incompatible-library -- React Compiler n'est pas activé sur ce projet
                       value={watch(`ingredients.${index}.ingredientId`)}
@@ -264,7 +270,7 @@ export function MealDialog({
                     />
                     <FieldError message={errors.ingredients?.[index]?.quantity?.message} />
                   </div>
-                  <div className="w-24">
+                  <div className="min-w-0 flex-1 sm:w-24 sm:flex-none">
                     <UnitSelect
                       current={watch(`ingredients.${index}.unit`)}
                       {...register(`ingredients.${index}.unit`)}
@@ -285,7 +291,7 @@ export function MealDialog({
             </div>
 
             <DialogFooter>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button ref={submitRef} type="submit" className="focus:ring-3 focus:ring-ring/50" disabled={isSubmitting}>
                 {isSubmitting ? "Enregistrement…" : "Enregistrer"}
               </Button>
             </DialogFooter>

@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
-import { CircleAlert, MapPin, Moon, Plus, Star, Sun, X } from "lucide-react";
+import { ChefHat, CircleAlert, MapPin, Moon, Plus, Shuffle, Star, Sun, X } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -18,9 +19,12 @@ import { cn } from "@/lib/utils";
 import type { MealSummary, PlanSlot } from "@/lib/models";
 import { MealCombobox } from "./meal-combobox";
 import { MealDetailsDialog } from "./meals/meal-details-dialog";
+import { cookHref } from "./meals/cook-href";
 import { readAlsoNext, writeAlsoNext } from "./planner-utils";
 import { NativeSelect } from "@/components/ui/native-select";
 
+const QUICK_ACTION =
+  "rounded p-0.5 text-muted-foreground hover:bg-muted [@media(hover:none)]:max-lg:p-2.5 [@media(hover:none)]:lg:p-1.5";
 const SLOT_LABEL = { LUNCH: "Midi", DINNER: "Soir" } as const;
 
 export type NextSlotInfo = {
@@ -36,6 +40,8 @@ export function SlotCell({
   moveTargets,
   onAssign,
   onAway,
+  onSuggest,
+  suggesting = false,
   onMove,
   onClear,
 }: {
@@ -45,6 +51,8 @@ export function SlotCell({
   next?: NextSlotInfo;
   onAssign: (slot: PlanSlot, meal: MealSummary, servings: number, alsoNext: boolean) => void;
   onAway: (slot: PlanSlot, alsoNext: boolean) => void;
+  onSuggest: (slot: PlanSlot) => void;
+  suggesting?: boolean;
   /** Alternative au glisser-déposer sans glisser : seul moyen de changer de jour sur mobile. */
   moveTargets: { id: string; label: string }[];
   onMove: (slotId: string, targetSlotId: string) => void;
@@ -71,22 +79,44 @@ export function SlotCell({
   const MomentIcon = slot.slot === "LUNCH" ? Sun : Moon;
 
   return (
-    <div className="group relative min-w-0 flex-1">
-      {(meal || slot.away) && (
-        <div className="absolute right-1 top-1 z-10 flex gap-0.5 rounded-md bg-card/95 p-0.5 opacity-0 shadow-sm ring-1 ring-border backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-70">
+    <div className="group relative flex min-w-0 flex-1 flex-col">
+      {/* Au doigt, la barre est toujours visible : sous la carte, elle ne cache pas le nom. */}
+      <div className="absolute right-1 top-1 z-10 flex gap-0.5 rounded-md bg-card/95 p-0.5 opacity-0 shadow-sm ring-1 ring-border backdrop-blur-sm transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:order-last [@media(hover:none)]:mt-1 [@media(hover:none)]:max-lg:gap-2 [@media(hover:none)]:self-start [@media(hover:none)]:opacity-100 [@media(hover:none)]:shadow-none [@media(hover:none)]:ring-0">
+        {meal && (
+          <Link
+            href={cookHref(meal.id, slot.servings)}
+            aria-label={`Cuisiner ${meal.name}`}
+            title="Cuisiner"
+            className={cn(QUICK_ACTION, "hover:text-foreground")}
+          >
+            <ChefHat className="size-3.5" />
+          </Link>
+        )}
+        <button
+          type="button"
+          aria-label={meal ? "Autre idée" : "Proposer un repas"}
+          title={meal ? "Autre idée" : "Proposer un repas"}
+          disabled={suggesting}
+          onClick={() => onSuggest(slot)}
+          className={cn(QUICK_ACTION, "hover:text-foreground disabled:opacity-50")}
+        >
+          <Shuffle className={cn("size-3.5", suggesting && "motion-safe:animate-pulse")} />
+        </button>
+        {(meal || slot.away) && (
           <button
             type="button"
             aria-label="Vider le créneau"
+            title="Vider"
             onClick={(e) => {
               e.stopPropagation();
               onClear(slot);
             }}
-            className="rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-destructive"
+            className={cn(QUICK_ACTION, "hover:text-destructive")}
           >
             <X className="size-3.5" />
           </button>
-        </div>
-      )}
+        )}
+      </div>
       <Dialog
         open={open}
         onOpenChange={(o) => {
@@ -99,7 +129,7 @@ export function SlotCell({
             <button
               type="button"
               className={cn(
-                "flex h-full min-h-16 w-full flex-col items-start justify-center gap-0.5 rounded-md p-2 text-left text-sm transition-colors",
+                "flex min-h-16 w-full flex-1 flex-col items-start justify-center gap-0.5 rounded-md p-2 text-left text-sm transition-colors",
                 slot.away
                   ? "border border-transparent bg-muted text-muted-foreground hover:bg-muted/70"
                   : meal
@@ -157,7 +187,7 @@ export function SlotCell({
             </button>
           }
         />
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="sm:max-w-sm" initialFocus={(type) => (selected && type !== "touch" ? submitRef.current : true)}>
           <DialogHeader>
             <DialogTitle>
               {SLOT_LABEL[slot.slot]} — assigner un repas
@@ -185,8 +215,9 @@ export function SlotCell({
               {selected ? (
                 <MealDetailsDialog
                   mealId={selected.id}
+                  servings={servings}
                   trigger={
-                    <button type="button" className="text-xs text-muted-foreground underline-offset-4 hover:underline">
+                    <button type="button" className="text-xs text-muted-foreground underline-offset-4 hover:underline pointer-coarse:py-2">
                       Voir la fiche
                     </button>
                   }
@@ -241,7 +272,7 @@ export function SlotCell({
               <button
                 type="button"
                 onClick={() => setShowMove(true)}
-                className="hidden text-xs text-muted-foreground underline-offset-4 hover:underline sm:inline"
+                className="hidden text-xs text-muted-foreground underline-offset-4 hover:underline pointer-coarse:py-2 sm:inline"
               >
                 Déplacer vers un autre créneau…
               </button>
@@ -308,7 +339,7 @@ export function SlotCell({
                 <MapPin className="size-4" />
                 Je mange dehors
               </Button>
-              <Button ref={submitRef} type="submit" disabled={!selected}>
+              <Button ref={submitRef} type="submit" className="focus:ring-3 focus:ring-ring/50" disabled={!selected}>
                 Enregistrer
               </Button>
             </DialogFooter>

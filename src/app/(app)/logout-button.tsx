@@ -15,8 +15,8 @@ export function LogoutButton() {
 
   return (
     <Button variant="ghost" size="sm" onClick={logout}>
-      <LogOut className="mr-2 size-4" />
-      Déconnexion
+      <LogOut className="size-4 sm:mr-2" />
+      <span className="max-sm:sr-only">Déconnexion</span>
     </Button>
   );
 }

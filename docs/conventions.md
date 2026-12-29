@@ -35,6 +35,8 @@ Exemple réel, `handleClear` dans `PlanGrid` :
 
 Les valeurs nécessaires à l'annulation (`meal`, `servings`) sont capturées avant la transition. `handleUndo` repasse par le même schéma.
 
+Exception, `handleSuggest` dans `PlanGrid` : le repas est tiré par l'API, donc aucun `dispatch` avant la réponse, et le bouton est désactivé en attendant.
+
 Autres « Annuler » : `handleMove` dans `PlanGrid`, qui rejoue le déplacement en sens inverse ; `removeOne` dans `ShoppingListView`, qui recrée l'article manuel par `addManualItem` ; `checkInStore` dans `ShoppingListView`, qui décoche en mode magasin.
 
 ## `ActionResult` et `errorText`
@@ -121,7 +123,7 @@ src/
 - Ajouts au jeu shadcn : `--warning` / `--warning-foreground`, utilisés par le bandeau des repas incomplets de `ShoppingListPage` ; la classe `.tnum` pour les chiffres tabulaires.
 - Palette « Graphite » : encre en `primary` pour l'action, bleu en `accent` pour l'état (commit `bdbdc56`).
 
-À ce jour, aucune couleur en dur (hex, `oklch`, palette Tailwind `bg-red-500`…) n'apparaît dans `src/` hors de `globals.css`.
+À ce jour, aucune couleur en dur (hex, `oklch`, palette Tailwind `bg-red-500`…) n'apparaît dans `src/` hors de `globals.css`, sauf dans `src/app/manifest.ts`, qui ne peut pas lire les variables CSS.
 
 ## Variante Tailwind `store:`
 

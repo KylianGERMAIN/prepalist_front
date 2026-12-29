@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Eraser, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,6 +39,7 @@ export function GeneratePlanButton() {
 
 export function ClearPlanButton() {
   const [open, setOpen] = useState(false);
+  const confirmRef = useRef<HTMLButtonElement>(null);
   const [pending, startTransition] = useTransition();
 
   function confirmClear() {
@@ -70,7 +71,7 @@ export function ClearPlanButton() {
           </Button>
         }
       />
-      <DialogContent className="sm:max-w-sm" showCloseButton={!pending}>
+      <DialogContent className="sm:max-w-sm" showCloseButton={!pending} initialFocus={confirmRef}>
         <DialogHeader>
           <DialogTitle>Vider le plan ?</DialogTitle>
           <DialogDescription>
@@ -88,7 +89,13 @@ export function ClearPlanButton() {
             }
           />
           <Button
+            ref={confirmRef}
+            // Touche maintenue : elle ouvrirait la modale puis confirmerait sans laisser lire.
+            onKeyDown={(e) => {
+              if (e.repeat) e.preventDefault();
+            }}
             variant="destructive"
+            className="focus:ring-3 focus:ring-destructive/40"
             disabled={pending}
             onClick={confirmClear}
           >

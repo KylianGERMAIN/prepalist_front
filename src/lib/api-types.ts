@@ -247,6 +247,23 @@ export interface paths {
         patch: operations["PlanController_updateSlot"];
         trace?: never;
     };
+    "/plan/slots/{slotId}/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remplace le repas d’un créneau par un autre, tiré au sort */
+        post: operations["PlanController_suggest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/plan/slots/{slotId}/move": {
         parameters: {
             query?: never;
@@ -1010,6 +1027,27 @@ export interface operations {
                 "application/json": components["schemas"]["UpdateSlotDto"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanDto"];
+                };
+            };
+        };
+    };
+    PlanController_suggest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slotId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {

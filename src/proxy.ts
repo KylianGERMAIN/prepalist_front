@@ -68,6 +68,9 @@ async function tryRefresh(refreshToken: string) {
 }
 
 export const config = {
-  // Tout sauf les Route Handlers (/api), les assets Next et le favicon.
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  // Tout sauf les Route Handlers (/api), les assets Next, les icônes et le manifeste :
+  // le navigateur demande ce dernier sans cookie et recevrait la page de connexion.
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|manifest.webmanifest|icon-192.png|icon-512.png|apple-icon).*)",
+  ],
 };
