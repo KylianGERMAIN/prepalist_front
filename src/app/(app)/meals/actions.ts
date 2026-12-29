@@ -41,6 +41,7 @@ export async function updateMeal(id: string, input: UpdateMealInput): Promise<Ac
   const { error } = await api.PATCH("/meals/{id}", { params: { path: { id } }, body: input });
   if (error) return { ok: false, error: errorText(error) };
   revalidatePath("/meals");
+  revalidatePath("/review");
   return { ok: true };
 }
 
@@ -50,6 +51,28 @@ export async function deleteMeal(id: string): Promise<ActionResult> {
   if (error) return { ok: false, error: errorText(error) };
   revalidatePath("/meals");
   return { ok: true };
+}
+
+type MealResult = { ok: true; meal: Meal } | { ok: false; error: string };
+
+// Le compteur « À valider » de l'admin vit dans le layout.
+function moderated(data: Meal | undefined, error: unknown): MealResult {
+  if (error || !data) return { ok: false, error: errorText(error) };
+  revalidatePath("/", "layout");
+  return { ok: true, meal: data };
+}
+
+/** Propose sa recette au catalogue. */
+export async function submitMeal(id: string): Promise<MealResult> {
+  const api = await serverApi();
+  const { data, error } = await api.POST("/meals/{id}/submit", { params: { path: { id } } });
+  return moderated(data, error);
+}
+
+export async function withdrawMeal(id: string): Promise<MealResult> {
+  const api = await serverApi();
+  const { data, error } = await api.POST("/meals/{id}/withdraw", { params: { path: { id } } });
+  return moderated(data, error);
 }
 
 export async function setMealState(

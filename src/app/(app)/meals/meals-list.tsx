@@ -2,13 +2,13 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import type { MealSummary, UpdateMealStateInput } from "@/lib/models";
 import { deleteMeal, setMealState } from "./actions";
 import { MealDialog } from "./meal-dialog";
 import { MealDetailsDialog } from "./meal-details-dialog";
+import { MealStatusBadge } from "@/components/meal-status-badge";
 import { IncompleteBadge } from "@/components/incomplete-badge";
 import { NativeSelect } from "@/components/ui/native-select";
 
@@ -57,6 +57,7 @@ export function MealsList({
           key={meal.id}
           meal={meal}
           isAdmin={isAdmin}
+          mine={mine}
           onRate={(rating) => updateState(meal.id, { rating })}
         />
       ))}
@@ -67,16 +68,18 @@ export function MealsList({
 function MealCard({
   meal,
   isAdmin,
+  mine,
   onRate,
 }: {
   meal: MealSummary;
   isAdmin: boolean;
+  mine: boolean;
   onRate: (rating: number | null) => void;
 }) {
   const [showMore, setShowMore] = useState(false);
   // L'API ne sert à un compte que le catalogue, sans propriétaire, et ses recettes.
   const isOwn = meal.userId !== null;
-  const canEdit = isOwn || isAdmin;
+  const canEdit = isOwn ? meal.status !== "PENDING" : isAdmin;
   const details = [meal.rating ? `${meal.rating}/5` : null, ...meal.tags].filter(Boolean).join(" · ");
 
   return (
@@ -91,15 +94,12 @@ function MealCard({
             >
               <span className="leading-tight font-medium wrap-break-word">{meal.name}</span>
               {details ? <span className="text-sm text-muted-foreground">{details}</span> : null}
-              {isOwn || meal.ingredientCount === 0 ? (
-                <span className="mt-1 flex flex-wrap gap-1.5">
-                  {isOwn ? (
-                    <Badge variant="secondary" className="font-normal">
-                      Privée
-                    </Badge>
-                  ) : null}
-                  {meal.ingredientCount === 0 ? <IncompleteBadge /> : null}
-                </span>
+              <span className="mt-1 flex flex-wrap gap-1.5 empty:hidden">
+                <MealStatusBadge meal={meal} mine={mine} />
+                {meal.ingredientCount === 0 ? <IncompleteBadge /> : null}
+              </span>
+              {meal.reviewNote ? (
+                <span className="mt-1 line-clamp-2 text-sm wrap-break-word text-muted-foreground">{meal.reviewNote}</span>
               ) : null}
             </button>
           }

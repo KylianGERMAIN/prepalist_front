@@ -1,8 +1,9 @@
 "use client";
 
+import { Suspense, use } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, ShoppingCart, UtensilsCrossed } from "lucide-react";
+import { CalendarDays, ClipboardCheck, ShoppingCart, UtensilsCrossed } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -10,17 +11,42 @@ const LINKS = [
   { href: "/meals", label: "Repas", icon: UtensilsCrossed },
   { href: "/shopping-list", label: "Courses", icon: ShoppingCart },
 ] as const;
+const REVIEW = { href: "/review", label: "À valider", icon: ClipboardCheck } as const;
+
+/** Nombre de recettes à valider ; absent pour un compte normal. */
+type NavProps = { pendingCount?: Promise<number> };
+
+function PendingCount({ count }: { count: Promise<number> }) {
+  const value = use(count);
+  if (value === 0) return null;
+  return (
+    <span className="tnum ml-1 rounded-full bg-primary px-1.5 text-xs font-medium text-primary-foreground">{value}</span>
+  );
+}
+
+function NavLabel({ href, label, pendingCount }: NavProps & { href: string; label: string }) {
+  return (
+    <span>
+      {label}
+      {href === REVIEW.href && pendingCount ? (
+        <Suspense>
+          <PendingCount count={pendingCount} />
+        </Suspense>
+      ) : null}
+    </span>
+  );
+}
 
 // Égalité stricte sur "/" : en préfixe il matcherait toutes les routes.
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-export function NavLinks() {
+export function NavLinks({ pendingCount }: NavProps) {
   const pathname = usePathname();
   return (
     <nav className="hidden items-center gap-4 text-sm md:flex">
-      {LINKS.map(({ href, label }) => {
+      {(pendingCount ? [...LINKS, REVIEW] : LINKS).map(({ href, label }) => {
         const active = isActive(pathname, href);
         return (
           <Link
@@ -33,7 +59,7 @@ export function NavLinks() {
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {label}
+            <NavLabel href={href} label={label} pendingCount={pendingCount} />
           </Link>
         );
       })}
@@ -41,11 +67,11 @@ export function NavLinks() {
   );
 }
 
-export function BottomNav() {
+export function BottomNav({ pendingCount }: NavProps) {
   const pathname = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t border-sidebar-border bg-sidebar md:hidden">
-      {LINKS.map(({ href, label, icon: Icon }) => {
+    <nav className="fixed inset-x-0 bottom-0 z-10 grid auto-cols-fr grid-flow-col border-t border-sidebar-border bg-sidebar md:hidden">
+      {(pendingCount ? [...LINKS, REVIEW] : LINKS).map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);
         return (
           <Link
@@ -59,7 +85,7 @@ export function BottomNav() {
             )}
           >
             <Icon className="size-5" />
-            {label}
+            <NavLabel href={href} label={label} pendingCount={pendingCount} />
           </Link>
         );
       })}

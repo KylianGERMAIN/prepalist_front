@@ -14,13 +14,13 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { MealStatusBadge } from "@/components/meal-status-badge";
 import { formatUnit } from "@/lib/units";
 import type { Meal } from "@/lib/models";
 import { formatQuantity } from "@/lib/quantity";
-import { copyMeal, getMeal } from "./actions";
+import { copyMeal, getMeal, submitMeal, withdrawMeal } from "./actions";
 import { cookHref } from "./cook-href";
 
-/** Fiche en lecture, ouverte à tous les comptes. */
 export function MealDetailsDialog({
   mealId,
   servings,
@@ -35,7 +35,7 @@ export function MealDetailsDialog({
   const [meal, setMeal] = useState<Meal | null>(null);
   const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [copying, startCopy] = useTransition();
+  const [pending, startTransition] = useTransition();
   const requested = useRef<string | null>(null);
 
   // Chargée à l'ouverture : la liste ne porte qu'un résumé, sans ingrédients.
@@ -54,7 +54,7 @@ export function MealDetailsDialog({
   }
 
   function copy() {
-    startCopy(async () => {
+    startTransition(async () => {
       const res = await copyMeal(mealId);
       if (!res.ok) {
         toast.error(res.error);
@@ -62,6 +62,18 @@ export function MealDetailsDialog({
       }
       setCopied(true);
       toast.success("Copiée dans tes recettes");
+    });
+  }
+
+  function moderate(action: typeof submitMeal, success: string) {
+    startTransition(async () => {
+      const res = await action(mealId);
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      setMeal(res.meal);
+      toast.success(success);
     });
   }
 
@@ -86,6 +98,12 @@ export function MealDetailsDialog({
           </div>
         ) : (
           <div className="space-y-5">
+            {meal.userId !== null ? (
+              <div className="space-y-1.5">
+                <MealStatusBadge meal={meal} />
+                {meal.reviewNote ? <p className="whitespace-pre-line">{meal.reviewNote}</p> : null}
+              </div>
+            ) : null}
             <section className="space-y-1.5">
               <h3 className="font-semibold">
                 Ingrédients <span className="font-normal text-muted-foreground">pour une portion</span>
@@ -111,6 +129,11 @@ export function MealDetailsDialog({
                 <p className="whitespace-pre-line text-muted-foreground">{meal.description}</p>
               </section>
             ) : null}
+            {meal.status === "PRIVATE" ? (
+              <p className="text-sm text-muted-foreground">
+                Une fois acceptée, une recette proposée est visible de tous et tu ne peux plus la modifier.
+              </p>
+            ) : null}
             <DialogFooter>
               {copied ? (
                 <Link
@@ -121,10 +144,23 @@ export function MealDetailsDialog({
                   Voir mes recettes
                 </Link>
               ) : meal.userId === null ? (
-                <Button size="xl" variant="outline" onClick={copy} disabled={copying}>
-                  {copying ? "Copie…" : "Adapter chez moi"}
+                <Button size="xl" variant="outline" onClick={copy} disabled={pending}>
+                  {pending ? "Copie…" : "Adapter chez moi"}
                 </Button>
-              ) : null}
+              ) : meal.status === "PENDING" ? (
+                <Button size="xl" variant="outline" onClick={() => moderate(withdrawMeal, "Proposition retirée")} disabled={pending}>
+                  Retirer
+                </Button>
+              ) : (
+                <Button
+                  size="xl"
+                  variant="outline"
+                  onClick={() => moderate(submitMeal, "Proposée : un admin va la relire")}
+                  disabled={pending}
+                >
+                  Proposer à tous
+                </Button>
+              )}
               <Link href={cookHref(meal.id, servings)} className={buttonVariants({ size: "xl" })}>
                 Cuisiner
               </Link>

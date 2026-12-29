@@ -92,6 +92,29 @@ describe("MealsList", () => {
     expect(screen.getByText("Privée")).toBeInTheDocument();
   });
 
+  it("fige une recette en attente et montre la publication à son auteur", () => {
+    const { rerender } = render(
+      <MealsList meals={[meal({ userId: "u1", status: "PENDING" })]} isAdmin={false} />,
+    );
+    openOptions();
+    expect(screen.getByText("En attente")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Modifier" })).toBeNull();
+
+    rerender(<MealsList meals={[meal()]} isAdmin={false} mine />);
+    expect(screen.getByText("Publiée")).toBeInTheDocument();
+  });
+
+  it("montre le motif d’un refus sur la carte", () => {
+    render(
+      <MealsList
+        meals={[meal({ userId: "u1", status: "PRIVATE", reviewNote: "Précise la cuisson." })]}
+        isAdmin={false}
+      />,
+    );
+    expect(screen.getByText("Refusée")).toBeInTheDocument();
+    expect(screen.getByText("Précise la cuisson.")).toBeInTheDocument();
+  });
+
   it("signale un repas sans ingrédient, et lui seul", () => {
     render(
       <MealsList

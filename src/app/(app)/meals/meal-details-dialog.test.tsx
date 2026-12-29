@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import type { Meal } from "@/lib/models";
 import { MealDetailsDialog } from "./meal-details-dialog";
 
-vi.mock("./actions", () => ({ getMeal: vi.fn(), copyMeal: vi.fn() }));
+vi.mock("./actions", () => ({ getMeal: vi.fn(), copyMeal: vi.fn(), submitMeal: vi.fn(), withdrawMeal: vi.fn() }));
 
-import { copyMeal, getMeal } from "./actions";
+import { copyMeal, getMeal, submitMeal } from "./actions";
 
 const MEAL = {
   id: "m1",
@@ -57,6 +57,23 @@ describe("MealDetailsDialog", () => {
 
     expect(await screen.findByRole("link", { name: "Cuisiner" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Adapter chez moi" })).toBeNull();
+  });
+
+  it("propose sa recette refusée, puis permet de la retirer", async () => {
+    const own = { ...MEAL, userId: "u1", status: "PRIVATE" as const, reviewNote: "Précise la cuisson." };
+    vi.mocked(getMeal).mockResolvedValue(own);
+    vi.mocked(submitMeal).mockResolvedValue({ ok: true, meal: { ...own, status: "PENDING", reviewNote: null } });
+    const user = userEvent.setup();
+    render(<MealDetailsDialog mealId="m1" trigger={<button type="button">Ouvrir</button>} />);
+    await user.click(screen.getByRole("button", { name: "Ouvrir" }));
+    expect(await screen.findByText("Refusée")).toBeInTheDocument();
+    expect(screen.getByText("Précise la cuisson.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Proposer à tous" }));
+
+    expect(submitMeal).toHaveBeenCalledExactlyOnceWith("m1");
+    expect(await screen.findByText("En attente")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retirer" })).toBeInTheDocument();
   });
 
   it("signale un repas introuvable", async () => {
