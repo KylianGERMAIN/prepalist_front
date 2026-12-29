@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ArrowLeft, Minus, Plus, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -18,31 +17,26 @@ export function CookView({
   meal,
   initialServings,
   maxServings,
+  fromMeals = false,
 }: {
   meal: Meal;
   initialServings: number;
   maxServings: number;
+  fromMeals?: boolean;
 }) {
   const [servings, setServings] = useState(initialServings);
   const wakeLock = useWakeLock(true);
-  const router = useRouter();
   const { intro, steps, notes } = parseRecipe(meal.description);
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="space-y-2">
         <Link
-          href="/"
-          onClick={(e) => {
-            // Page ouverte directement : rien derrière, le lien mène au planning.
-            if (window.history.length <= 1) return;
-            e.preventDefault();
-            router.back();
-          }}
+          href={fromMeals ? "/meals" : "/"}
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2.5")}
         >
           <ArrowLeft />
-          Retour
+          {fromMeals ? "Repas" : "Planning"}
         </Link>
         <h1 className="font-heading text-2xl font-medium tracking-tight">{meal.name}</h1>
         {intro ? <p className="whitespace-pre-line text-muted-foreground">{intro}</p> : null}
@@ -157,7 +151,7 @@ function Rating({ mealId, initial }: { mealId: string; initial: number | null })
           <Button
             key={value}
             variant="ghost"
-            className="size-11"
+            className="size-11 pointer-coarse:size-11"
             aria-label={`${value} sur 5`}
             aria-pressed={rating === value}
             disabled={pending}

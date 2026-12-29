@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { z } from "zod";
@@ -85,6 +85,7 @@ export function MealDialog({
   trigger?: ReactElement;
 }) {
   const [open, setOpen] = useState(false);
+  const submitRef = useRef<HTMLButtonElement>(null);
   const [loading, setLoading] = useState(false);
   const [tagSuggestions, setTagSuggestions] = useState<TagCount[]>([]);
   const {
@@ -151,6 +152,11 @@ export function MealDialog({
       toast.error(res.error);
     }
   }
+
+  // Le chargement laisse le focus sur la croix, où Entrée fermerait sans enregistrer.
+  useEffect(() => {
+    if (open && !loading && mode === "edit") submitRef.current?.focus({ preventScroll: true });
+  }, [open, loading, mode]);
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -285,7 +291,7 @@ export function MealDialog({
             </div>
 
             <DialogFooter>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button ref={submitRef} type="submit" className="focus:ring-3 focus:ring-ring/50" disabled={isSubmitting}>
                 {isSubmitting ? "Enregistrement…" : "Enregistrer"}
               </Button>
             </DialogFooter>

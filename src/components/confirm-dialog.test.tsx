@@ -18,7 +18,9 @@ it("confirme avec la seule touche Entrée après l'ouverture", async () => {
   await waitFor(() => expect(screen.getByRole("button", { name: "Supprimer" })).toHaveFocus());
   expect(onConfirm).not.toHaveBeenCalled();
 
-  await user.keyboard("{Enter}");
+  await user.keyboard("{Enter>3}");
+  expect(onConfirm).toHaveBeenCalledOnce();
+  await user.keyboard("{/Enter}");
 
   expect(onConfirm).toHaveBeenCalledOnce();
 });

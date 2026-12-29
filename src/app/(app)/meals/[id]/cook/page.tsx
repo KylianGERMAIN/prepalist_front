@@ -9,9 +9,9 @@ export default async function CookPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ servings?: string }>;
+  searchParams: Promise<{ servings?: string; from?: string }>;
 }) {
-  const [{ id }, { servings }] = await Promise.all([params, searchParams]);
+  const [{ id }, { servings, from }] = await Promise.all([params, searchParams]);
   const api = await serverApi();
   const { data: meal, response } = await api.GET("/meals/{id}", { params: { path: { id } } });
 
@@ -25,6 +25,7 @@ export default async function CookPage({
       meal={meal}
       initialServings={Math.min(MAX_SERVINGS, Math.max(1, wanted))}
       maxServings={MAX_SERVINGS}
+      fromMeals={from === "meals"}
     />
   );
 }

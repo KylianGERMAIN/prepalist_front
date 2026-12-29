@@ -34,7 +34,7 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}
           {/* Au-dessus de la barre de navigation du bas. */}
-          <Toaster mobileOffset={{ bottom: "4.5rem" }} />
+          <Toaster offset={{ bottom: "4.5rem" }} mobileOffset={{ bottom: "4.5rem" }} />
         </ThemeProvider>
       </body>
     </html>

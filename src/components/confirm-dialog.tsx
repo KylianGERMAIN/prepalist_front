@@ -51,6 +51,10 @@ export function ConfirmDialog({
           </Button>
           <Button
             ref={confirmRef}
+            // Touche maintenue : elle ouvrirait la modale puis confirmerait sans laisser lire.
+            onKeyDown={(e) => {
+              if (e.repeat) e.preventDefault();
+            }}
             variant="destructive"
             className="focus:ring-3 focus:ring-destructive/40"
             onClick={handleConfirm}

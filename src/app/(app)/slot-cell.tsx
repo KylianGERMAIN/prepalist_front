@@ -187,7 +187,7 @@ export function SlotCell({
             </button>
           }
         />
-        <DialogContent className="sm:max-w-sm" initialFocus={selected ? submitRef : undefined}>
+        <DialogContent className="sm:max-w-sm" initialFocus={(type) => (selected && type !== "touch" ? submitRef.current : true)}>
           <DialogHeader>
             <DialogTitle>
               {SLOT_LABEL[slot.slot]} — assigner un repas
