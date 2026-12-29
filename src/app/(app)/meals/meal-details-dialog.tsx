@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, type ReactElement } from "react";
-import { Loader2 } from "lucide-react";
+import { ChefHat, Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -10,16 +11,22 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { formatUnit } from "@/lib/units";
 import type { Meal } from "@/lib/models";
+import { formatQuantity } from "@/lib/quantity";
 import { getMeal } from "./actions";
+import { cookHref } from "./cook-href";
 
 /** Fiche en lecture, ouverte à tous les comptes. */
 export function MealDetailsDialog({
   mealId,
+  servings,
   trigger,
 }: {
   mealId: string;
+  /** Portions reprises en mode cuisine ; la fiche reste pour une portion. */
+  servings?: number;
   trigger: ReactElement;
 }) {
   const [open, setOpen] = useState(false);
@@ -78,7 +85,7 @@ export function MealDetailsDialog({
                     <li key={line.id} className="flex justify-between gap-4">
                       <span>{line.ingredient.name}</span>
                       <span className="tabular-nums text-muted-foreground">
-                        {line.quantity} {formatUnit(line.quantity, line.unit)}
+                        {formatQuantity(line.quantity)} {formatUnit(line.quantity, line.unit)}
                       </span>
                     </li>
                   ))}
@@ -91,6 +98,10 @@ export function MealDetailsDialog({
                 <p className="whitespace-pre-line text-muted-foreground">{meal.description}</p>
               </section>
             ) : null}
+            <Link href={cookHref(meal.id, servings)} className={buttonVariants()}>
+              <ChefHat />
+              Cuisiner
+            </Link>
           </div>
         )}
       </DialogContent>
