@@ -32,7 +32,7 @@ const MEAL: Meal = {
 };
 
 const renderCook = (servings = 2) =>
-  render(<CookView meal={MEAL} initialServings={servings} maxServings={20} />);
+  render(<CookView meal={MEAL} initialServings={servings} />);
 
 describe("CookView", () => {
   beforeEach(() => vi.clearAllMocks());

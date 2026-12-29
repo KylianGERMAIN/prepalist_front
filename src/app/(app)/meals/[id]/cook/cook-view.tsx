@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { ArrowLeft, Minus, Plus, Star } from "lucide-react";
+import { ArrowLeft, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useWakeLock } from "@/hooks/use-wake-lock";
@@ -10,18 +10,17 @@ import type { Meal } from "@/lib/models";
 import { formatQuantity, roundQuantity } from "@/lib/quantity";
 import { formatUnit } from "@/lib/units";
 import { cn } from "@/lib/utils";
+import { ServingsStepper } from "../../../servings-stepper";
 import { setMealState } from "../../actions";
 import { parseRecipe } from "./recipe-steps";
 
 export function CookView({
   meal,
   initialServings,
-  maxServings,
   fromMeals = false,
 }: {
   meal: Meal;
   initialServings: number;
-  maxServings: number;
   fromMeals?: boolean;
 }) {
   const [servings, setServings] = useState(initialServings);
@@ -48,29 +47,7 @@ export function CookView({
       <section aria-labelledby="cook-ingredients" className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 id="cook-ingredients" className="text-lg font-medium">Ingrédients</h2>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="outline"
-              size="icon-lg"
-              aria-label="Une portion de moins"
-              disabled={servings <= 1}
-              onClick={() => setServings((n) => n - 1)}
-            >
-              <Minus />
-            </Button>
-            <span aria-live="polite" className="tnum min-w-24 text-center text-sm">
-              {servings} {servings > 1 ? "portions" : "portion"}
-            </span>
-            <Button
-              variant="outline"
-              size="icon-lg"
-              aria-label="Une portion de plus"
-              disabled={servings >= maxServings}
-              onClick={() => setServings((n) => n + 1)}
-            >
-              <Plus />
-            </Button>
-          </div>
+          <ServingsStepper value={servings} onChange={setServings} />
         </div>
         {meal.ingredients.length === 0 ? (
           <p className="text-muted-foreground">Aucun ingrédient pour l’instant.</p>

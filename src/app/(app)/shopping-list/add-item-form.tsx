@@ -4,7 +4,6 @@ import { useForm } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { UnitSelect } from "@/components/unit-select";
@@ -50,11 +49,21 @@ export function AddItemForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-2">
-      <div className="flex flex-wrap items-start gap-2">
-        <div className="w-full sm:w-auto sm:flex-1">
-          <Input placeholder="Ajouter un article…" aria-label="Nom" {...register("name")} />
-        </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="group/add space-y-2">
+      <div className="flex max-w-xl gap-2">
+        <Input
+          placeholder="Ajouter un article"
+          aria-label="Nom"
+          autoComplete="off"
+          className="h-11 bg-card pointer-coarse:h-11"
+          {...register("name")}
+        />
+        <Button type="submit" variant="outline" size="xl" disabled={isSubmitting}>
+          Ajouter
+        </Button>
+      </div>
+      {/* En CSS : un nom tapé avant l'hydratation ne déclenche aucun événement React. */}
+      <div className="hidden max-w-xl gap-2 group-has-[[name=name]:not(:placeholder-shown)]/add:flex">
         <div className="w-20">
           <Input
             type="number"
@@ -68,12 +77,9 @@ export function AddItemForm() {
         <div className="w-24">
           <UnitSelect {...register("unit")} />
         </div>
-        <div className="min-w-0 flex-1 sm:w-36 sm:flex-none">
+        <div className="min-w-0 flex-1">
           <AisleSelect {...register("aisle")} />
         </div>
-        <Button type="submit" disabled={isSubmitting} title="Ajouter">
-          <Plus className="size-4" />
-        </Button>
       </div>
       {errors.name?.message ? (
         <p className="text-sm text-destructive">{errors.name.message}</p>

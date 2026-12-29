@@ -4,9 +4,9 @@ Chaque convention cite le fichier et le symbole qui l'appliquent, jamais un num�
 
 ## Mutation optimiste : `useOptimistic` + transition + toast « Annuler »
 
-Schéma suivi par les trois écrans éditables : `PlanGrid` (`src/app/(app)/plan-grid.tsx`), `MealsTable` (`src/app/(app)/meals/meals-table.tsx`), `ShoppingListView` (`src/app/(app)/shopping-list/shopping-list-view.tsx`).
+Schéma suivi par les trois écrans éditables : `PlanGrid` (`src/app/(app)/plan-grid.tsx`), `MealsList` (`src/app/(app)/meals/meals-list.tsx`), `ShoppingListView` (`src/app/(app)/shopping-list/shopping-list-view.tsx`).
 
-1. `useOptimistic(props, reducer)` dérive l'état affiché des props serveur. Le reducer est une fonction pure : `stateReducer` dans `meals-table.tsx`, `slotsReducer` dans `planner-utils.ts` (testé dans `planner-utils.test.ts`), `shoppingItemsReducer` dans `shopping-list-utils.ts`.
+1. `useOptimistic(props, reducer)` dérive l'état affiché des props serveur. Le reducer est une fonction pure : `stateReducer` dans `meals-list.tsx`, `slotsReducer` dans `planner-utils.ts` (testé dans `planner-utils.test.ts`), `shoppingItemsReducer` dans `shopping-list-utils.ts`.
 2. Dans `startTransition(async () => …)` : `dispatch` de l'action optimiste, puis `await` de la Server Action.
 3. Sur `!res.ok` : `toast.error(res.error)`. L'état optimiste est abandonné à la fin de la transition.
 4. Sur succès, quand l'action détruit quelque chose : `toast.success(…, { action: { label: "Annuler", onClick } })`, où `onClick` rejoue l'opération inverse.
@@ -35,9 +35,9 @@ Exemple réel, `handleClear` dans `PlanGrid` :
 
 Les valeurs nécessaires à l'annulation (`meal`, `servings`) sont capturées avant la transition. `handleUndo` repasse par le même schéma.
 
-Exception, `handleSuggest` dans `PlanGrid` : le repas est tiré par l'API, donc aucun `dispatch` avant la réponse, et le bouton est désactivé en attendant.
+Exception, `handleSuggest` dans `PlanGrid` : le repas est tiré par l'API, donc aucun `dispatch` avant la réponse, et le bouton est désactivé en attendant. `handleServings` attend, lui, la fin des appuis : l'API décoche un article acheté dès que sa quantité augmente, une valeur intermédiaire ne doit donc pas partir.
 
-Autres « Annuler » : `handleMove` dans `PlanGrid`, qui rejoue le déplacement en sens inverse ; `removeOne` dans `ShoppingListView`, qui recrée l'article manuel par `addManualItem` ; `checkInStore` dans `ShoppingListView`, qui décoche en mode magasin.
+Autres « Annuler » : `handleMove` dans `PlanGrid`, qui rejoue le déplacement en sens inverse ; `removeOne` dans `ShoppingListView`, qui recrée l'article manuel par `addManualItem`.
 
 ## `ActionResult` et `errorText`
 
@@ -86,7 +86,7 @@ Les composants de `src/components/ui/` enveloppent `@base-ui/react`, pas Radix (
 <DialogTrigger render={trigger} />
 ```
 
-Extrait de `ConfirmDialog` (`src/components/confirm-dialog.tsx`). Autres cas : un `Badge` rendu en `Link` pour filtrer sur un tag (`MealRow`, `meals-table.tsx`), le bouton de fermeture rendu en `Button` (`DialogFooter`, `dialog.tsx`). `Badge` s'appuie sur `useRender` de base-ui (`src/components/ui/badge.tsx`).
+Extrait de `ConfirmDialog` (`src/components/confirm-dialog.tsx`). Autre cas : le bouton de fermeture rendu en `Button` (`DialogFooter`, `dialog.tsx`). `Badge` s'appuie sur `useRender` de base-ui (`src/components/ui/badge.tsx`).
 
 Attention, `render={({ field }) => …}` dans `MealDialog` (`src/app/(app)/meals/meal-dialog.tsx`) est la prop de `Controller` (react-hook-form), pas de base-ui.
 
@@ -126,14 +126,9 @@ src/
 
 À ce jour, aucune couleur en dur (hex, `oklch`, palette Tailwind `bg-red-500`…) n'apparaît dans `src/` hors de `globals.css`, sauf dans `src/app/manifest.ts`, qui ne peut pas lire les variables CSS.
 
-## Variante Tailwind `store:`
+## Taille des boutons
 
-Déclarée dans `globals.css` par `@custom-variant store (&:where([data-store-mode] *));`. Elle s'applique quand un ancêtre porte `data-store-mode`.
-
-- `ShoppingListView` pose l'attribut sur `body` tant que le mode magasin est actif et le retire au démontage (`useEffect` sur `storeMode`).
-- Les éléments à masquer en magasin portent `store:hidden` : `BottomNav` (`nav-links.tsx`), `Footer` (`footer.tsx`), le bouton Restaurer et le bandeau d'alerte de `ShoppingListPage`.
-
-Intérêt : des Server Components comme le footer réagissent à un état client sans devenir Client Components.
+Une action principale (panneau, pied de modale, en-tête d'écran) prend `size="xl"`, ou `icon-xl` sans texte : 44 px, à la souris comme au doigt (`buttonVariants`, `src/components/ui/button.tsx`). Un `h-11` en `className` ne suffit pas : la taille par défaut porte `pointer-coarse:h-9`, qui l'emporte au doigt.
 
 ## Types générés depuis l'OpenAPI
 

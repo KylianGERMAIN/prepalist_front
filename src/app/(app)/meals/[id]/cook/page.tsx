@@ -1,8 +1,7 @@
 import { notFound } from "next/navigation";
 import { serverApi } from "@/lib/api";
+import { MAX_SERVINGS } from "../../../servings-stepper";
 import { CookView } from "./cook-view";
-
-const MAX_SERVINGS = 20;
 
 export default async function CookPage({
   params,
@@ -24,7 +23,6 @@ export default async function CookPage({
     <CookView
       meal={meal}
       initialServings={Math.min(MAX_SERVINGS, Math.max(1, wanted))}
-      maxServings={MAX_SERVINGS}
       fromMeals={from === "meals"}
     />
   );

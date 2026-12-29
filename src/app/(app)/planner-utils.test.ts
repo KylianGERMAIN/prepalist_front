@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { MealSummary, PlanSlot } from "@/lib/models";
-import { dayIndexOf, dayLabel, dayName, nextSlotOf, slotsReducer } from "./planner-utils";
+import { dayIndexOf, dayLabel, dayName, nextSlotOf, slotsReducer,
+  upcomingMoment,
+  whenLabel,
+} from "./planner-utils";
 
 function meal(overrides: Partial<MealSummary> = {}): MealSummary {
   return {
@@ -90,9 +93,14 @@ describe("dayIndexOf", () => {
     expect(dayIndexOf("2026-06-30", "2026-07-06", 7)).toBe(6);
   });
 
-  it("renvoie null hors des bornes", () => {
-    expect(dayIndexOf("2026-06-30", "2026-06-29", 7)).toBeNull(); // pas commencé
-    expect(dayIndexOf("2026-06-30", "2026-07-07", 7)).toBeNull(); // écoulé
+  it("retrouve le jour par son nom quand la semaine est passée", () => {
+    expect(dayIndexOf("2026-06-30", "2026-07-07", 7)).toBe(0);
+    expect(dayIndexOf("2026-06-30", "2026-09-04", 7)).toBe(3); // vendredi
+    expect(dayIndexOf("2026-06-30", "2026-06-29", 7)).toBe(6);
+  });
+
+  it("renvoie null si un plan court n'a pas ce jour", () => {
+    expect(dayIndexOf("2026-06-30", "2026-07-04", 3)).toBeNull();
   });
 
   // Un retour à un calcul en heure locale ferait dériver ces deux cas.
@@ -166,5 +174,28 @@ describe("slotsReducer — déplacement", () => {
   it("ne change rien vers le même créneau", () => {
     const state = [a, c];
     expect(slotsReducer(state, { type: "move", slotId: "a", targetSlotId: "a" })).toBe(state);
+  });
+});
+
+describe("upcomingMoment", () => {
+  it.each([
+    [2, 9, { dayIndex: 2, slot: "LUNCH" }],
+    [2, 14, { dayIndex: 2, slot: "DINNER" }],
+    [2, 22, { dayIndex: 3, slot: "LUNCH" }],
+    // Dernier soir du plan : pas de lendemain à montrer.
+    [6, 23, { dayIndex: 6, slot: "DINNER" }],
+    [null, 12, null],
+  ])("jour %s à %s h", (todayIndex, hour, expected) => {
+    expect(upcomingMoment(todayIndex, hour, 7)).toEqual(expected);
+  });
+});
+
+describe("whenLabel", () => {
+  it.each([
+    [0, "LUNCH", "Ce midi"],
+    [1, "DINNER", "Demain soir"],
+    [2, "DINNER", "Vendredi soir"],
+  ] as const)("jour %s %s → %s", (dayIndex, slot, label) => {
+    expect(whenLabel("2026-09-30", { dayIndex, slot }, 0)).toBe(label);
   });
 });

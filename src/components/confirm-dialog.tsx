@@ -46,7 +46,7 @@ export function ConfirmDialog({
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)} disabled={pending}>
+          <Button size="xl" variant="outline" onClick={() => setOpen(false)} disabled={pending}>
             Annuler
           </Button>
           <Button
@@ -55,6 +55,7 @@ export function ConfirmDialog({
             onKeyDown={(e) => {
               if (e.repeat) e.preventDefault();
             }}
+            size="xl"
             variant="destructive"
             className="focus:ring-3 focus:ring-destructive/40"
             onClick={handleConfirm}

@@ -5,7 +5,7 @@ import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -163,8 +163,7 @@ export function MealDialog({
       <DialogTrigger
         render={
           trigger ?? (
-            <Button>
-              <Plus className="mr-2 size-4" />
+            <Button size="xl">
               Nouveau repas
             </Button>
           )
@@ -206,7 +205,7 @@ export function MealDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="meal-description">Description</Label>
+              <Label htmlFor="meal-description">Préparation</Label>
               <Textarea
                 id="meal-description"
                 placeholder="Procédé, cuisson, astuces…"
@@ -227,11 +226,10 @@ export function MealDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
+                  size="xl"
                   onClick={() => lines.append(NEW_LINE())}
                 >
-                  <Plus className="mr-2 size-4" />
-                  Ligne
+                  Ajouter un ingrédient
                 </Button>
               </div>
 
@@ -280,7 +278,8 @@ export function MealDialog({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="sm"
+                    size="icon-xl"
+                    className="text-muted-foreground"
                     onClick={() => lines.remove(index)}
                     title="Retirer la ligne"
                   >
@@ -291,7 +290,7 @@ export function MealDialog({
             </div>
 
             <DialogFooter>
-              <Button ref={submitRef} type="submit" className="focus:ring-3 focus:ring-ring/50" disabled={isSubmitting}>
+              <Button size="xl" ref={submitRef} type="submit" className="focus:ring-3 focus:ring-ring/50" disabled={isSubmitting}>
                 {isSubmitting ? "Enregistrement…" : "Enregistrer"}
               </Button>
             </DialogFooter>
