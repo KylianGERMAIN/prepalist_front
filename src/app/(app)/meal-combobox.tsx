@@ -112,7 +112,7 @@ export function MealCombobox({
         }
       />
       <PopoverContent
-        className="w-(--anchor-width) max-w-(--available-width) min-w-72 p-0"
+        className="w-(--anchor-width) max-w-(--available-width) min-w-72 gap-0 p-0"
         align="start"
         // Les tags précèdent le champ. Au doigt, `true` évite d'ouvrir le clavier.
         initialFocus={(type) => (type === "touch" ? true : inputRef.current)}

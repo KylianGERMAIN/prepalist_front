@@ -123,7 +123,7 @@ src/
 - Ajouts au jeu shadcn : `--warning` / `--warning-foreground`, utilisés par le bandeau des repas incomplets de `ShoppingListPage` ; la classe `.tnum` pour les chiffres tabulaires.
 - Palette « Graphite » : encre en `primary` pour l'action, bleu en `accent` pour l'état (commit `bdbdc56`).
 
-À ce jour, aucune couleur en dur (hex, `oklch`, palette Tailwind `bg-red-500`…) n'apparaît dans `src/` hors de `globals.css`.
+À ce jour, aucune couleur en dur (hex, `oklch`, palette Tailwind `bg-red-500`…) n'apparaît dans `src/` hors de `globals.css`, sauf dans `src/app/manifest.ts`, qui ne peut pas lire les variables CSS.
 
 ## Variante Tailwind `store:`
 

@@ -11,6 +11,7 @@ et le projet respecte le [Semantic Versioning](https://semver.org/lang/fr/).
 
 ### Ajouté
 
+- **App installable** : icône sur l'écran d'accueil et ouverture en plein écran.
 - **« Autre idée »** : sur chaque créneau, un bouton tire un autre repas, avec « Annuler ».
 - **Choix d'un repas** : filtre par tag, et 50 repas proposés au lieu de 20.
 
