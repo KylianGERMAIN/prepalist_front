@@ -180,6 +180,28 @@ describe("PlanGrid — aussi pour le créneau suivant", () => {
     expect(assignSlot).toHaveBeenCalledExactlyOnceWith("0-LUNCH", "m1", 3);
   });
 
+  it("n'envoie pas les portions d'un repas retiré dans la foulée", async () => {
+    const user = await openOptions();
+    await user.click(plus());
+    await user.click(screen.getByRole("button", { name: "Retirer" }));
+
+    expect(assignSlot).toHaveBeenCalledExactlyOnceWith("0-LUNCH", null);
+  });
+
+  it("bloque les portions pendant qu'une autre idée est tirée", async () => {
+    vi.mocked(suggestMeal).mockReturnValue(new Promise((resolve) => {
+      const previous = settle;
+      settle = () => {
+        previous();
+        resolve({ ok: true, mealName: "Wraps" });
+      };
+    }));
+    const user = await openOptions();
+    await user.click(screen.getByRole("button", { name: "Autre idée" }));
+
+    expect(plus()).toBeDisabled();
+  });
+
   it("quitte le mode déplacement dès qu'un autre geste est fait", async () => {
     vi.mocked(suggestMeal).mockResolvedValue({ ok: true, mealName: "Wraps" });
     const user = await openOptions();

@@ -7,7 +7,15 @@ export function servingsLabel(servings: number): string {
   return `${servings} portion${servings > 1 ? "s" : ""}`;
 }
 
-export function ServingsStepper({ value, onChange }: { value: number; onChange: (servings: number) => void }) {
+export function ServingsStepper({
+  value,
+  onChange,
+  disabled = false,
+}: {
+  value: number;
+  onChange: (servings: number) => void;
+  disabled?: boolean;
+}) {
   return (
     <div className="flex w-fit items-center rounded-lg border" role="group" aria-label="Portions">
       <Button
@@ -16,7 +24,7 @@ export function ServingsStepper({ value, onChange }: { value: number; onChange: 
         size="icon-xl"
         className="text-lg"
         aria-label="Une portion de moins"
-        disabled={value <= 1}
+        disabled={disabled || value <= 1}
         onClick={() => onChange(value - 1)}
       >
         −
@@ -30,7 +38,7 @@ export function ServingsStepper({ value, onChange }: { value: number; onChange: 
         size="icon-xl"
         className="text-lg"
         aria-label="Une portion de plus"
-        disabled={value >= MAX_SERVINGS}
+        disabled={disabled || value >= MAX_SERVINGS}
         onClick={() => onChange(value + 1)}
       >
         +

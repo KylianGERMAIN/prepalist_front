@@ -119,7 +119,8 @@ export function SlotPanel({
       {planned && showMore ? (
         <div className="flex flex-wrap items-center gap-2 border-t pt-3">
           {meal ? (
-            <ServingsStepper value={servings} onChange={onServings} />
+            // Les portions partent avec le repas affiché, périmé dès qu'une idée est en cours de tirage.
+            <ServingsStepper value={servings} onChange={onServings} disabled={suggesting} />
           ) : null}
           <Button
             size="xl"

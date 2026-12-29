@@ -90,6 +90,14 @@ export function PlanGrid({
     }
   }
 
+  /** Le geste qui suit remplace ce créneau : une valeur intermédiaire décocherait des courses pour rien. */
+  function dropServings(slotId: string) {
+    if (pendingServings.current?.slot.id !== slotId) return;
+    clearTimeout(servingsTimer.current);
+    pendingServings.current = null;
+    setDraft(null);
+  }
+
   // Quitter la page dans la foulée ne doit pas perdre le réglage.
   useEffect(
     () => () => {
@@ -123,6 +131,7 @@ export function PlanGrid({
   }
 
   function handleClear(slot: PlanSlot) {
+    dropServings(slot.id);
     settle();
     if (!slot.meal && !slot.away) return;
     const meal = slot.meal;
@@ -175,6 +184,7 @@ export function PlanGrid({
   }
 
   function handleAway(slot: PlanSlot, alsoNext: boolean) {
+    dropServings(slot.id);
     settle();
     const next = alsoNext ? nextSlotOf(optimisticSlots, slot) : undefined;
     // Repas effacés par « dehors », pour que « Annuler » les remette.
@@ -207,6 +217,7 @@ export function PlanGrid({
     servings: number,
     alsoNext: boolean,
   ) {
+    dropServings(slot.id);
     settle();
     const next = alsoNext ? nextSlotOf(optimisticSlots, slot) : undefined;
     const replaced = next?.meal && next.meal.id !== meal.id ? next.meal : null;

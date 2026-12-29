@@ -1,12 +1,33 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { startTransition, type ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MealsFilters } from "./meals-filters";
 
 const replace = vi.fn();
+const push = vi.fn();
 let query = "";
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace }),
+  useRouter: () => ({ replace, push }),
   useSearchParams: () => new URLSearchParams(query),
+}));
+
+// Sans le routeur de Next, `Link` n'appelle pas `onNavigate`.
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    children,
+    onNavigate,
+  }: ComponentProps<"a"> & { onNavigate: (e: { preventDefault: () => void }) => void }) => (
+    <a
+      href={href}
+      onClick={(e) => {
+        e.preventDefault();
+        onNavigate(e);
+      }}
+    >
+      {children}
+    </a>
+  ),
 }));
 
 const TAGS = [{ name: "rapide", count: 3 }];
@@ -29,6 +50,20 @@ describe("MealsFilters", () => {
 
     expect(replace).toHaveBeenCalledExactlyOnceWith("/meals?name=poulet&tag=rapide", { scroll: false });
     expect(input()).toHaveValue("poulet");
+  });
+
+  it("cumule les filtres touchés avant la réponse du serveur", async () => {
+    query = "";
+    let respond = () => {};
+    const answer = new Promise<void>((resolve) => (respond = resolve));
+    push.mockImplementation(() => startTransition(() => answer));
+    render(<MealsFilters tags={TAGS} />);
+
+    fireEvent.click(screen.getByRole("link", { name: "rapide" }));
+    fireEvent.click(screen.getByRole("link", { name: "À compléter" }));
+
+    expect(push).toHaveBeenLastCalledWith("/meals?tag=rapide&incomplete=true", { scroll: false });
+    await act(async () => respond());
   });
 
   it("abandonne une recherche en attente quand on quitte la page", () => {

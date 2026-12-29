@@ -44,7 +44,7 @@ export function SlotCell({
       </span>
       <span className="flex items-center gap-1 text-[0.8125rem] text-muted-foreground">
         <span className="first-letter:uppercase max-sm:hidden">
-          {[SLOT_NAME[slot.slot], portions ?? meal?.tags[0]].filter(Boolean).join(" · ")}
+          {[SLOT_NAME[slot.slot], meal?.tags[0], portions].filter(Boolean).join(" · ")}
         </span>
         {incomplete ? <CircleAlert aria-hidden className="size-3.5 text-warning-foreground" /> : null}
       </span>

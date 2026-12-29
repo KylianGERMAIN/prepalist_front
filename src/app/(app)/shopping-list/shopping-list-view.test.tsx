@@ -15,6 +15,9 @@ vi.mock("./shopping-list-actions", () => ({
   syncShoppingList: vi.fn(),
 }));
 
+vi.mock("@/hooks/use-wake-lock", () => ({ useWakeLock: vi.fn() }));
+
+import { useWakeLock } from "@/hooks/use-wake-lock";
 import { deleteItem, toggleChecked } from "./shopping-list-actions";
 
 const pending = () => new Promise<never>(() => {});
@@ -63,6 +66,18 @@ describe("ShoppingListView", () => {
     await waitFor(() => expect(checkbox).toBeChecked());
     expect(progress()).toHaveTextContent("1 sur 1");
     expect(toggleChecked).toHaveBeenCalledWith("1", true);
+  });
+
+  it.each([
+    [true, false, true],
+    [true, true, false],
+    [false, false, false],
+  ])("garde l'écran allumé : tactile %s, tout coché %s → %s", (coarse, checked, awake) => {
+    vi.stubGlobal("matchMedia", () => ({ matches: coarse }));
+    render(<ShoppingListView aisleOrder={AISLES} items={[item({ checked })]} />);
+    vi.unstubAllGlobals();
+
+    expect(useWakeLock).toHaveBeenLastCalledWith(awake);
   });
 
   it("invite à remplir une liste vide", () => {
