@@ -7,7 +7,9 @@ et le projet respecte le [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
-**Requiert l'API qui apporte le sas à recettes, à déployer avant.**
+## [0.8.0] - 2026-12-29
+
+**Requiert l'API 0.8.0, à déployer avant.**
 
 ### Ajouté
 
