@@ -37,6 +37,10 @@ Sources : `LoginForm` (`src/app/(auth)/login/login-form.tsx`), `POST` (`src/app/
 
 Le matcher du proxy exclut `/api` : les Route Handlers d'auth ne passent pas par lui (`config.matcher`, `src/proxy.ts`).
 
+## Page d'accueil
+
+Sans session, le proxy réécrit `GET /` vers `src/app/welcome/page.tsx` : l'adresse reste `/`. Avec une session, `/` est le planning et `/welcome` y redirige. Les autres pages protégées redirigent toujours vers `/login`.
+
 ## Refresh transparent dans `src/proxy.ts`
 
 Le refresh vit dans le proxy parce qu'un Server Component ne peut pas poser de cookie pendant le rendu.

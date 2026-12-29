@@ -8,7 +8,8 @@ import {
 } from "@/lib/cookies";
 import { API_URL } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/login", "/register"];
+const LANDING = "/welcome";
+const PUBLIC_PATHS = ["/login", "/register", LANDING];
 
 /**
  * Proxy = ex-Middleware, renommé en Next 16.
@@ -42,6 +43,10 @@ export async function proxy(req: NextRequest) {
   }
 
   if (isPublic) return NextResponse.next();
+  // GET seulement : une Server Action du planning, session expirée, doit aller sur /login.
+  if (pathname === "/" && req.method === "GET") {
+    return NextResponse.rewrite(new URL(LANDING, req.url));
+  }
   return NextResponse.redirect(new URL("/login", req.url));
 }
 
