@@ -93,9 +93,14 @@ describe("dayIndexOf", () => {
     expect(dayIndexOf("2026-06-30", "2026-07-06", 7)).toBe(6);
   });
 
-  it("renvoie null hors des bornes", () => {
-    expect(dayIndexOf("2026-06-30", "2026-06-29", 7)).toBeNull(); // pas commencé
-    expect(dayIndexOf("2026-06-30", "2026-07-07", 7)).toBeNull(); // écoulé
+  it("retrouve le jour par son nom quand la semaine est passée", () => {
+    expect(dayIndexOf("2026-06-30", "2026-07-07", 7)).toBe(0);
+    expect(dayIndexOf("2026-06-30", "2026-09-04", 7)).toBe(3); // vendredi
+    expect(dayIndexOf("2026-06-30", "2026-06-29", 7)).toBe(6);
+  });
+
+  it("renvoie null si un plan court n'a pas ce jour", () => {
+    expect(dayIndexOf("2026-06-30", "2026-07-04", 3)).toBeNull();
   });
 
   // Un retour à un calcul en heure locale ferait dériver ces deux cas.

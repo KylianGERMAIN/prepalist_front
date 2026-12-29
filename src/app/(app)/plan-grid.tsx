@@ -20,7 +20,10 @@ import { SlotCell } from "./slot-cell";
 import { SlotPanel } from "./slot-panel";
 import { DndSlot, slotKeyboardCoordinates } from "./planner-dnd";
 import { assignSlot, moveSlot, setSlotAway, suggestMeal } from "./planner-actions";
-import { dayLabel, dayName, nextSlotOf, slotsReducer, whenLabel, type Moment } from "./planner-utils";
+import { dayLabel, dayName, nextSlotOf, SLOT_NAME, slotsReducer, whenLabel, type Moment } from "./planner-utils";
+
+// Le temps d'appuyer plusieurs fois sur « + ».
+const SERVINGS_DELAY_MS = 600;
 
 export function PlanGrid({
   plan,
@@ -37,9 +40,16 @@ export function PlanGrid({
   const [optimisticSlots, dispatch] = useOptimistic(plan.slots, slotsReducer);
   const [, startTransition] = useTransition();
   const [suggesting, setSuggesting] = useState<string[]>([]);
-  const [selectedId, setSelectedId] = useState(
-    () => plan.slots.find((s) => s.dayIndex === upcoming?.dayIndex && s.slot === upcoming.slot)?.id,
-  );
+  const upcomingId = plan.slots.find(
+    (s) => s.dayIndex === upcoming?.dayIndex && s.slot === upcoming.slot,
+  )?.id;
+  const [selectedId, setSelectedId] = useState(upcomingId);
+  // « Vider » redate la semaine en gardant les ids : l'ancienne sélection viserait un autre jour.
+  const [seenStart, setSeenStart] = useState(plan.startDate);
+  if (plan.startDate !== seenStart) {
+    setSeenStart(plan.startDate);
+    setSelectedId(upcomingId);
+  }
   const [moving, setMoving] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
 
@@ -52,7 +62,59 @@ export function PlanGrid({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [moving]);
 
+  const [draft, setDraft] = useState<{ slotId: string; servings: number } | null>(null);
+  const pendingServings = useRef<{ slot: PlanSlot; meal: MealSummary; servings: number } | null>(null);
+  const servingsTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  /**
+   * L'API décoche un article acheté dès que sa quantité augmente : seule la valeur
+   * finale part, et rien si elle est revenue à celle de départ.
+   */
+  function handleServings(slotId: string, servings: number) {
+    const slot = pendingServings.current?.slot ?? slotById.get(slotId);
+    if (!slot?.meal) return;
+    pendingServings.current = { slot, meal: slot.meal, servings };
+    setDraft({ slotId, servings });
+    clearTimeout(servingsTimer.current);
+    servingsTimer.current = setTimeout(flushServings, SERVINGS_DELAY_MS);
+  }
+
+  function flushServings() {
+    clearTimeout(servingsTimer.current);
+    const pending = pendingServings.current;
+    if (!pending) return;
+    pendingServings.current = null;
+    setDraft(null);
+    if (pending.servings !== pending.slot.servings) {
+      assignQuietly(pending.slot.id, pending.meal, pending.servings);
+    }
+  }
+
+  // Quitter la page dans la foulée ne doit pas perdre le réglage.
+  useEffect(
+    () => () => {
+      clearTimeout(servingsTimer.current);
+      const pending = pendingServings.current;
+      pendingServings.current = null;
+      if (pending && pending.servings !== pending.slot.servings) {
+        void assignSlot(pending.slot.id, pending.meal.id, pending.servings);
+      }
+    },
+    [],
+  );
+
+  /** À appeler avant tout autre geste : il partirait sinon avec un déplacement ou des portions en attente. */
+  function settle() {
+    setMoving(false);
+    flushServings();
+  }
+
   function handleUndo(slotId: string, meal: MealSummary, servings: number) {
+    settle();
+    assignQuietly(slotId, meal, servings);
+  }
+
+  function assignQuietly(slotId: string, meal: MealSummary, servings: number) {
     startTransition(async () => {
       dispatch({ type: "assign", slotId, meal, servings });
       const res = await assignSlot(slotId, meal.id, servings);
@@ -61,6 +123,7 @@ export function PlanGrid({
   }
 
   function handleClear(slot: PlanSlot) {
+    settle();
     if (!slot.meal && !slot.away) return;
     const meal = slot.meal;
     const servings = slot.servings;
@@ -80,6 +143,7 @@ export function PlanGrid({
 
   // Le repas tiré n'est connu qu'à la réponse : rien d'optimiste, le bouton attend.
   function handleSuggest(slot: PlanSlot) {
+    settle();
     const { meal, servings, away } = slot;
     setSuggesting((ids) => [...ids, slot.id]);
     startTransition(async () => {
@@ -102,6 +166,7 @@ export function PlanGrid({
   }
 
   function restoreEmpty(slotId: string, away: boolean) {
+    settle();
     startTransition(async () => {
       dispatch({ type: away ? "setAway" : "clear", slotId });
       const res = away ? await setSlotAway(slotId, false) : await assignSlot(slotId, null);
@@ -110,6 +175,7 @@ export function PlanGrid({
   }
 
   function handleAway(slot: PlanSlot, alsoNext: boolean) {
+    settle();
     const next = alsoNext ? nextSlotOf(optimisticSlots, slot) : undefined;
     // Repas effacés par « dehors », pour que « Annuler » les remette.
     const erased = [slot, next].filter(
@@ -141,6 +207,7 @@ export function PlanGrid({
     servings: number,
     alsoNext: boolean,
   ) {
+    settle();
     const next = alsoNext ? nextSlotOf(optimisticSlots, slot) : undefined;
     const replaced = next?.meal && next.meal.id !== meal.id ? next.meal : null;
     const replacedServings = next?.servings ?? 1;
@@ -163,18 +230,8 @@ export function PlanGrid({
     });
   }
 
-  // Sans toast : un par appui sur « + » couvrirait l'écran.
-  function handleServings(slot: PlanSlot, servings: number) {
-    const { meal } = slot;
-    if (!meal) return;
-    startTransition(async () => {
-      dispatch({ type: "assign", slotId: slot.id, meal, servings });
-      const res = await assignSlot(slot.id, meal.id, servings);
-      if (!res.ok) toast.error(res.error);
-    });
-  }
-
   function handleMove(slotId: string, targetSlotId: string, undoable = true) {
+    settle();
     if (slotId === targetSlotId) return;
     const target = slotById.get(targetSlotId);
     // L'annulation rejoue le mouvement avec l'état d'avant : son libellé est fixé.
@@ -196,7 +253,7 @@ export function PlanGrid({
   }
 
   function slotLabel(slot: PlanSlot): string {
-    return `${dayName(plan.startDate, slot.dayIndex)} ${slot.slot === "LUNCH" ? "midi" : "soir"}`;
+    return `${dayName(plan.startDate, slot.dayIndex)} ${SLOT_NAME[slot.slot]}`;
   }
 
   const slotById = new Map(optimisticSlots.map((s) => [s.id, s]));
@@ -235,9 +292,8 @@ export function PlanGrid({
   function nextInfo(slot: PlanSlot): NextSlotInfo | undefined {
     const next = nextSlotOf(optimisticSlots, slot);
     if (!next) return undefined;
-    const moment = next.slot === "LUNCH" ? "midi" : "soir";
     return {
-      label: `${dayName(plan.startDate, next.dayIndex)} ${moment}`,
+      label: slotLabel(next),
       occupant: next.meal ?? null,
       away: next.away,
     };
@@ -248,11 +304,12 @@ export function PlanGrid({
     byKey.set(`${slot.dayIndex}_${slot.slot}`, slot);
   }
   const days = Array.from({ length: plan.dayCount }, (_, i) => i);
-  const selected = (selectedId && slotById.get(selectedId)) || byKey.get("0_LUNCH");
+  const stored = (selectedId && slotById.get(selectedId)) || byKey.get("0_LUNCH");
+  const selected = stored && draft?.slotId === stored.id ? { ...stored, servings: draft.servings } : stored;
 
   function select(slot: PlanSlot) {
     if (moving && selected) handleMove(selected.id, slot.id);
-    setMoving(false);
+    else settle();
     setSelectedId(slot.id);
     // Sur téléphone, le panneau peut être au-dessus de l'écran quand on touche dimanche.
     panelRef.current?.scrollIntoView({ block: "nearest" });
@@ -262,7 +319,7 @@ export function PlanGrid({
     <div className="space-y-4 sm:space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="font-heading text-2xl font-medium tracking-tight">Ma semaine</h1>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1" onClickCapture={settle}>
           <GeneratePlanButton />
           <ClearPlanButton />
         </div>
@@ -278,12 +335,9 @@ export function PlanGrid({
           suggesting={suggesting.includes(selected.id)}
           moving={moving}
           onSuggest={() => handleSuggest(selected)}
-          onServings={(servings) => handleServings(selected, servings)}
+          onServings={(servings) => handleServings(selected.id, servings)}
           onToggleMove={() => setMoving((v) => !v)}
-          onClear={() => {
-            setMoving(false);
-            handleClear(selected);
-          }}
+          onClear={() => handleClear(selected)}
           onAssign={handleAssign}
           onAway={handleAway}
         />
@@ -299,7 +353,10 @@ export function PlanGrid({
               "Espace pour saisir le repas, flèches pour choisir un créneau, Espace pour le déposer, Échap pour annuler.",
           },
         }}
-        onDragStart={({ active }) => setDragging(String(active.id))}
+        onDragStart={({ active }) => {
+          settle();
+          setDragging(String(active.id));
+        }}
         onDragOver={({ over }) => setOverId(over ? String(over.id) : null)}
         onDragCancel={() => {
           setDragging(null);

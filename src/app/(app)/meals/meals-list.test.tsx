@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MealSummary } from "@/lib/models";
-import { MealsList } from "./meals-table";
+import { MealsList } from "./meals-list";
 
 vi.mock("./actions", () => ({
   setMealState: vi.fn(),

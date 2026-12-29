@@ -57,6 +57,8 @@ export function dayName(startDate: string, dayIndex: number): string {
   return dayOf(DAY_NAMES, startDate, dayIndex);
 }
 
+export const SLOT_NAME = { LUNCH: "midi", DINNER: "soir" } as const;
+
 export type Moment = { dayIndex: number; slot: PlanSlot["slot"] };
 
 /** Prochain repas : midi jusqu'à 14 h, soir jusqu'à 22 h, puis le lendemain midi. */
@@ -68,13 +70,17 @@ export function upcomingMoment(todayIndex: number | null, hour: number, dayCount
 
 /** « Ce soir », « Demain midi », sinon « Vendredi soir ». */
 export function whenLabel(startDate: string, { dayIndex, slot }: Moment, todayIndex: number | null): string {
-  const moment = slot === "LUNCH" ? "midi" : "soir";
+  const moment = SLOT_NAME[slot];
   if (dayIndex === todayIndex) return `Ce ${moment}`;
   if (todayIndex !== null && dayIndex === todayIndex + 1) return `Demain ${moment}`;
   const day = dayName(startDate, dayIndex);
   return `${day[0].toUpperCase()}${day.slice(1)} ${moment}`;
 }
 
+/**
+ * Jour du plan qui tombe aujourd'hui. Une semaine écoulée reste celle de l'utilisateur :
+ * passé ses dates, le jour se retrouve par son nom.
+ */
 export function dayIndexOf(
   startDate: string,
   today: string,
@@ -85,7 +91,9 @@ export function dayIndexOf(
   const diff =
     (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) /
     86_400_000;
-  return diff >= 0 && diff < dayCount ? diff : null;
+  if (diff >= 0 && diff < dayCount) return diff;
+  const weekday = ((diff % 7) + 7) % 7;
+  return weekday < dayCount ? weekday : null;
 }
 
 /** Midi → soir du même jour, soir → midi du lendemain : même règle que l'API. */

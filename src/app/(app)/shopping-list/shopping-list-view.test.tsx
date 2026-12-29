@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ShoppingListItem } from "@/lib/models";
@@ -99,5 +99,35 @@ describe("ShoppingListView", () => {
     const headers = [...document.querySelectorAll("summary")];
     expect(headers.map((el) => el.textContent)).toEqual(["Fruits et légumesTerminé", "Crèmerie1 à acheter"]);
     expect(headers.map((el) => el.closest("details")?.open)).toEqual([false, true]);
+  });
+
+  it("garde la saisie en cours quand un article arrivé d'ailleurs change les colonnes", async () => {
+    const many = (aisle: (typeof AISLES)[number], count: number) =>
+      Array.from({ length: count }, (_, i) => item({ id: `${aisle}${i}`, name: `${aisle} ${i}`, aisle }));
+    const items = [...many("PRODUCE", 3), ...many("BAKERY", 2), ...many("DAIRY", 3), ...many("OTHER", 6)];
+    const user = userEvent.setup();
+    const { rerender } = render(<ShoppingListView aisleOrder={AISLES} items={items} />);
+    const firstOfColumn = () =>
+      document.getElementById("aisle-BAKERY")?.closest("details")?.parentElement?.querySelector("summary")?.id;
+    expect(firstOfColumn()).toBe("aisle-PRODUCE");
+
+    await user.click(screen.getByRole("button", { name: "Modifier BAKERY 0" }));
+    await user.type(within(await screen.findByRole("dialog")).getByLabelText("Nom"), " complet");
+    rerender(
+      <ShoppingListView aisleOrder={AISLES} items={[...items, item({ id: "new", name: "Kiwi", aisle: "PRODUCE" })]} />,
+    );
+
+    expect(firstOfColumn()).toBe("aisle-BAKERY");
+    expect(within(screen.getByRole("dialog")).getByLabelText("Nom")).toHaveValue("BAKERY 0 complet");
+  });
+
+  it("porte le focus sur l'en-tête d'un rayon qui vient de se replier", async () => {
+    vi.mocked(toggleChecked).mockReturnValue(pending());
+    const user = userEvent.setup();
+    render(<ShoppingListView aisleOrder={AISLES} items={[item({ aisle: "DAIRY" })]} />);
+
+    await user.click(screen.getByRole("checkbox"));
+
+    await waitFor(() => expect(document.getElementById("aisle-DAIRY")).toHaveFocus());
   });
 });

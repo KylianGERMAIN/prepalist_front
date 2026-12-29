@@ -20,9 +20,8 @@ function openFor(source: ShoppingItemSource, unit: string | null, canEditIngredi
     aisle: "PRODUCE",
   } as ShoppingListItem;
   render(
-    <EditItemDialog item={item} canEditIngredient={canEditIngredient} onRemove={vi.fn()} trigger={<button>Modifier</button>} />,
+    <EditItemDialog item={item} open onOpenChange={vi.fn()} canEditIngredient={canEditIngredient} onRemove={vi.fn()} />,
   );
-  fireEvent.click(screen.getByRole("button", { name: "Modifier" }));
 }
 
 describe("EditItemDialog — unité", () => {
@@ -62,6 +61,15 @@ describe("EditItemDialog — unité", () => {
         unit: "gousse",
       }),
     );
+  });
+
+  it("envoie la quantité corrigée", async () => {
+    openFor("DERIVED", "pièce");
+
+    fireEvent.change(await screen.findByLabelText("Quantité"), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => expect(updateItem).toHaveBeenCalledWith("it1", expect.objectContaining({ quantity: 3 })));
   });
 
   it("refuse d'enregistrer sans unité", async () => {

@@ -155,7 +155,7 @@ describe("MealDialog — description", () => {
     vi.mocked(getMeal).mockResolvedValue({ ...mealWith("tranche"), description } as Meal);
     render(<MealDialog mode="edit" mealId="m1" />);
     fireEvent.click(screen.getByRole("button"));
-    return screen.findByLabelText("Description");
+    return screen.findByLabelText("Préparation");
   }
 
   it("préremplit et envoie la description saisie", async () => {

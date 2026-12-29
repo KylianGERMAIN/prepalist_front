@@ -83,7 +83,8 @@ function MealCard({
         />
         <Button
           variant="ghost"
-          className="mx-1 h-11 w-11 px-0 text-muted-foreground pointer-coarse:h-11"
+          size="icon-xl"
+          className="mx-1 text-muted-foreground"
           aria-label={`Options pour ${meal.name}`}
           aria-expanded={showMore}
           onClick={() => setShowMore((v) => !v)}
@@ -96,6 +97,7 @@ function MealCard({
           <NativeSelect
             aria-label={`Note de ${meal.name}`}
             className="w-28"
+            selectClassName="h-11 pointer-coarse:h-11"
             value={meal.rating ?? ""}
             onChange={(e) => onRate(e.target.value ? Number(e.target.value) : null)}
           >
@@ -108,7 +110,7 @@ function MealCard({
           </NativeSelect>
           {isAdmin ? (
             <>
-              <MealDialog mode="edit" mealId={meal.id} trigger={<Button variant="outline">Modifier</Button>} />
+              <MealDialog mode="edit" mealId={meal.id} trigger={<Button size="xl" variant="outline">Modifier</Button>} />
               <ConfirmDialog
                 title="Supprimer ce repas ?"
                 description={`« ${meal.name} » sera définitivement supprimé.`}
@@ -118,7 +120,7 @@ function MealCard({
                   if (res.ok) toast.success("Repas supprimé");
                   else toast.error(res.error);
                 }}
-                trigger={<Button variant="destructive">Supprimer</Button>}
+                trigger={<Button size="xl" variant="destructive">Supprimer</Button>}
               />
             </>
           ) : null}

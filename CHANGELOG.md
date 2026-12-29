@@ -19,13 +19,12 @@ et le projet respecte le [Semantic Versioning](https://semver.org/lang/fr/).
 
 ### Modifié
 
-- **Planning** : le prochain repas s'affiche en grand avec ses actions (cuisiner, choisir, autre idée, portions, déplacer, retirer), et la semaine entière tient sous lui, sur téléphone aussi. Toucher un créneau le sélectionne.
+- **Planning** : le prochain repas s'affiche en grand avec ses actions (cuisiner, choisir, autre idée, portions, déplacer, retirer), et la semaine entière tient sous lui, sur téléphone aussi. Toucher un créneau le sélectionne. Une semaine passée garde « Ce midi » et « Ce soir » : seul « Vider » la redate.
 - **Repas** : cartes à la place du tableau, recherche pendant la frappe et filtre par tag en un clic. Note, modification et suppression sont dans « ••• ».
-- **Courses** : rayons en cartes, sur trois colonnes au bureau et deux articles par ligne sur téléphone. Cocher ne déplace plus rien, un rayon terminé se replie. Options et suppression sont dans « ••• ».
+- **Courses** : rayons en cartes, sur trois colonnes au bureau et deux articles par ligne sur téléphone. Cocher ne déplace plus rien, un rayon terminé se replie. Quantité, options et suppression sont dans « ••• », avec la mention « Ajouté à la main ». L'écran du téléphone reste allumé tant qu'il reste des articles.
 - **Liste de courses** : un article vendu entier s'affiche à la quantité à acheter (« 1 rouleau », « 0,25 utilisé » dans ses options), partage compris.
-- **Modales** : panneau ancré en bas sur téléphone, champs et boutons plus grands, bouton principal toujours visible.
-- **Modales** : Entrée valide directement, le focus est posé sur le bouton de validation, suppressions comprises.
-- **Boutons et champs** : plus grands au doigt, sans changement à la souris.
+- **Modales** : panneau ancré en bas sur téléphone, bouton principal toujours visible. Entrée valide directement, suppressions comprises.
+- **Boutons et champs** : plus grands, au doigt comme à la souris pour les actions principales.
 
 ### Corrigé
 

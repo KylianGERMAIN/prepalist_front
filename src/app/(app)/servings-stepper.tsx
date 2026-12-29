@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 
 // Borne de l'API (`UpdateSlotDto.servings`).
-const MAX_SERVINGS = 20;
+export const MAX_SERVINGS = 20;
 
 export function servingsLabel(servings: number): string {
   return `${servings} portion${servings > 1 ? "s" : ""}`;
@@ -13,7 +13,8 @@ export function ServingsStepper({ value, onChange }: { value: number; onChange: 
       <Button
         type="button"
         variant="ghost"
-        className="size-11 text-lg pointer-coarse:h-11"
+        size="icon-xl"
+        className="text-lg"
         aria-label="Une portion de moins"
         disabled={value <= 1}
         onClick={() => onChange(value - 1)}
@@ -26,7 +27,8 @@ export function ServingsStepper({ value, onChange }: { value: number; onChange: 
       <Button
         type="button"
         variant="ghost"
-        className="size-11 text-lg pointer-coarse:h-11"
+        size="icon-xl"
+        className="text-lg"
         aria-label="Une portion de plus"
         disabled={value >= MAX_SERVINGS}
         onClick={() => onChange(value + 1)}

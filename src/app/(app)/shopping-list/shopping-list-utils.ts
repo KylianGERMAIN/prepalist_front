@@ -5,7 +5,7 @@ import type { Aisle } from "@/lib/aisles";
 
 export type ShoppingItemAction =
   | { type: "setChecked"; itemId: string; checked: boolean }
-  | { type: "remove"; itemIds: string[] }
+  | { type: "remove"; itemId: string }
   | { type: "clear" };
 
 /** L'ajout et la restauration passent par le serveur : il faut l'id et l'état qu'il attribue. */
@@ -20,10 +20,8 @@ export function shoppingItemsReducer(
       return state.map((item) =>
         item.id === action.itemId ? { ...item, checked: action.checked } : item,
       );
-    case "remove": {
-      const ids = new Set(action.itemIds);
-      return state.filter((item) => !ids.has(item.id));
-    }
+    case "remove":
+      return state.filter((item) => item.id !== action.itemId);
     case "clear":
       return [];
   }
@@ -39,7 +37,7 @@ export function quantityLabel(item: ShoppingListItem): string {
 
 /** Ce que les plats consomment vraiment, quand `quantityLabel` a arrondi. */
 export function usedLabel(item: ShoppingListItem): string | null {
-  if (item.quantity == null || !isSoldWhole(item.unit)) return null;
+  if (item.source === "MANUAL" || item.quantity == null || !isSoldWhole(item.unit)) return null;
   const needed = roundQuantity(item.quantity);
   return Number.isInteger(needed) ? null : `${formatQuantity(needed)} utilisé`;
 }

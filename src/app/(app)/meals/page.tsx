@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { serverApi } from "@/lib/api";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { MealsFilters } from "./meals-filters";
-import { MealsList } from "./meals-table";
+import { MealsList } from "./meals-list";
 import { MealDialog } from "./meal-dialog";
 
 // Divisible par 2 et 3 : la dernière ligne de cartes est pleine.
@@ -66,11 +66,11 @@ export default async function MealsPage({
       {totalPages > 1 ? (
         <div className="flex items-center justify-center gap-4">
           {page > 1 ? (
-            <Link href={pageHref(sp, page - 1)} className={buttonVariants({ variant: "outline", size: "lg" })}>
+            <Link href={pageHref(sp, page - 1)} className={buttonVariants({ variant: "outline", size: "xl" })}>
               Précédent
             </Link>
           ) : (
-            <Button variant="outline" size="lg" disabled>
+            <Button variant="outline" size="xl" disabled>
               Précédent
             </Button>
           )}
@@ -78,11 +78,11 @@ export default async function MealsPage({
             Page {page} / {totalPages}
           </span>
           {page < totalPages ? (
-            <Link href={pageHref(sp, page + 1)} className={buttonVariants({ variant: "outline", size: "lg" })}>
+            <Link href={pageHref(sp, page + 1)} className={buttonVariants({ variant: "outline", size: "xl" })}>
               Suivant
             </Link>
           ) : (
-            <Button variant="outline" size="lg" disabled>
+            <Button variant="outline" size="xl" disabled>
               Suivant
             </Button>
           )}

@@ -58,7 +58,7 @@ export function AddItemForm() {
           className="h-11 bg-card pointer-coarse:h-11"
           {...register("name")}
         />
-        <Button type="submit" variant="outline" className="h-11 px-4 pointer-coarse:h-11" disabled={isSubmitting}>
+        <Button type="submit" variant="outline" size="xl" disabled={isSubmitting}>
           Ajouter
         </Button>
       </div>

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MealSummary, Plan } from "@/lib/models";
@@ -137,15 +137,66 @@ describe("PlanGrid — aussi pour le créneau suivant", () => {
     expect(panel()).toHaveTextContent("Rien de prévu");
   });
 
-  it("change les portions sans rouvrir la modale", async () => {
+  async function openOptions() {
     const user = userEvent.setup();
     render(<PlanGrid plan={planWithCarbo()} todayIndex={null} />);
-
     await user.click(screen.getByRole("button", { name: "Plus d’options" }));
-    await user.click(screen.getByRole("button", { name: "Une portion de plus" }));
+    return user;
+  }
+  const plus = () => screen.getByRole("button", { name: "Une portion de plus" });
+  const minus = () => screen.getByRole("button", { name: "Une portion de moins" });
 
-    expect(assignSlot).toHaveBeenCalledWith("0-LUNCH", "m1", 3);
-    expect(within(panel()).getAllByText(/3 portions/)).not.toHaveLength(0);
+  it("n'envoie que la dernière valeur des portions", async () => {
+    const user = await openOptions();
+    await user.click(plus());
+    await user.click(plus());
+
+    expect(within(panel()).getAllByText(/4 portions/)).not.toHaveLength(0);
+    expect(assignSlot).not.toHaveBeenCalled();
+    await waitFor(() => expect(assignSlot).toHaveBeenCalledExactlyOnceWith("0-LUNCH", "m1", 4));
+  });
+
+  it("n'envoie rien si les portions reviennent au départ", async () => {
+    const user = await openOptions();
+    await user.click(minus());
+    await user.click(plus());
+    // Changer de créneau envoie ce qui est en attente.
+    await user.click(screen.getByRole("button", { name: "jeudi soir : rien de prévu" }));
+
+    expect(assignSlot).not.toHaveBeenCalled();
+  });
+
+  it("garde les portions réglées juste avant de changer de créneau ou de page", async () => {
+    const user = await openOptions();
+    await user.click(plus());
+    await user.click(screen.getByRole("button", { name: "jeudi soir : rien de prévu" }));
+    expect(assignSlot).toHaveBeenCalledExactlyOnceWith("0-LUNCH", "m1", 3);
+
+    cleanup();
+    vi.mocked(assignSlot).mockClear();
+    const again = await openOptions();
+    await again.click(plus());
+    cleanup();
+    expect(assignSlot).toHaveBeenCalledExactlyOnceWith("0-LUNCH", "m1", 3);
+  });
+
+  it("quitte le mode déplacement dès qu'un autre geste est fait", async () => {
+    vi.mocked(suggestMeal).mockResolvedValue({ ok: true, mealName: "Wraps" });
+    const user = await openOptions();
+    await user.click(screen.getByRole("button", { name: "Déplacer" }));
+    await user.click(screen.getByRole("button", { name: "Autre idée" }));
+    await user.click(screen.getByRole("button", { name: "jeudi soir : rien de prévu" }));
+
+    expect(moveSlot).not.toHaveBeenCalled();
+  });
+
+  it("quitte le mode déplacement quand on glisse un repas", async () => {
+    const user = await openOptions();
+    await user.click(screen.getByRole("button", { name: "Déplacer" }));
+    screen.getByRole("button", { name: "Déplacer mercredi midi (Pâtes carbo)" }).focus();
+    await user.keyboard(" ");
+
+    await waitFor(() => expect(screen.getByRole("button", { name: "Déplacer" })).toHaveAttribute("aria-pressed", "false"));
   });
 
   it("réserve la poignée de glisser aux créneaux remplis", () => {
@@ -170,7 +221,8 @@ describe("PlanGrid — repas sélectionné", () => {
   });
 
   it("laisse choisir un repas sur un créneau rempli, vide ou « dehors »", async () => {
-    const plan = planOfDays(1);
+    const plan = planOfDays(2);
+    plan.slots[2] = { ...plan.slots[2], away: true };
     plan.slots[0] = { ...plan.slots[0], mealId: "m1", meal: CARBO };
     const user = userEvent.setup();
     render(<PlanGrid plan={plan} todayIndex={null} />);
@@ -179,6 +231,33 @@ describe("PlanGrid — repas sélectionné", () => {
     await user.click(screen.getByRole("button", { name: "mercredi soir : rien de prévu" }));
     await user.click(screen.getByRole("button", { name: "Choisir un repas" }));
     expect(await screen.findByRole("dialog")).toHaveTextContent("Mercredi soir");
+    await user.click(screen.getByRole("button", { name: "Fermer" }));
+
+    await user.click(screen.getByRole("button", { name: "jeudi midi : Dehors" }));
+    expect(screen.getByRole("button", { name: "Choisir" })).toBeInTheDocument();
+  });
+
+  it("revient au prochain repas quand la semaine est redatée", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<PlanGrid plan={planOfDays(2)} todayIndex={null} />);
+    await user.click(screen.getByRole("button", { name: "jeudi soir : rien de prévu" }));
+    rerender(
+      <PlanGrid
+        plan={{ ...planOfDays(2), startDate: "2026-10-07" }}
+        todayIndex={0}
+        upcoming={{ dayIndex: 0, slot: "DINNER" }}
+      />,
+    );
+
+    expect(panel()).toHaveTextContent("Ce soir");
+  });
+
+  it("montre les portions sur la carte dès qu'il y en a plusieurs", () => {
+    const plan = planOfDays(1);
+    plan.slots[0] = { ...plan.slots[0], mealId: "m1", meal: CARBO, servings: 4 };
+    render(<PlanGrid plan={plan} todayIndex={null} />);
+
+    expect(screen.getByRole("button", { name: "mercredi midi : Pâtes carbo, 4 portions" })).toHaveTextContent("4 portions");
   });
 
   it("signale un repas sans ingrédient", () => {

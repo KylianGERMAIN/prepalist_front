@@ -29,9 +29,9 @@ Le schéma de données et les flux métier sont documentés côté API :
 | État | Où | Source |
 | --- | --- | --- |
 | Données métier (plan, repas, liste) | Props passées par le Server Component | `PlannerPage`, `ShoppingListPage` |
-| Retour immédiat d'une mutation | `useOptimistic` dans le Client Component, pendant la transition | `PlanGrid` (`plan-grid.tsx`), `MealsList` (`meals-table.tsx`), `ShoppingListView` (`shopping-list-view.tsx`) |
-| UI éphémère (sélection, édition en cours) | `useState` | `PlanGrid`, états `selectedId` et `moving` ; `ShoppingListView`, état `editing` |
-| Filtres et pagination des repas | URL (`searchParams`) | `MealsPage` |
+| Retour immédiat d'une mutation | `useOptimistic` dans le Client Component, pendant la transition | `PlanGrid` (`plan-grid.tsx`), `MealsList` (`meals-list.tsx`), `ShoppingListView` (`shopping-list-view.tsx`) |
+| UI éphémère (sélection, édition en cours) | `useState` | `PlanGrid`, états `selectedId`, `moving` et `draft` (portions en attente d'envoi) ; `ShoppingListView`, état `editing` |
+| Filtres et pagination des repas | URL (`searchParams`), doublée d'un `useOptimistic` le temps de la réponse | `MealsPage`, `MealsFilters` |
 | Préférence d'appareil « aussi le repas suivant » | `localStorage`, clé `prepalist:also-next` | `readAlsoNext` / `writeAlsoNext` (`src/app/(app)/planner-utils.ts`) |
 | Session | Cookies httpOnly `pl_access` / `pl_refresh` | `ACCESS_COOKIE`, `REFRESH_COOKIE` (`src/lib/cookies.ts`) |
 

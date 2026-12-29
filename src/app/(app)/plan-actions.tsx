@@ -20,7 +20,7 @@ export function GeneratePlanButton() {
   return (
     <Button
       variant="outline"
-      size="lg"
+      size="xl"
       disabled={pending}
       onClick={() =>
         startTransition(async () => {
@@ -63,7 +63,7 @@ export function ClearPlanButton() {
     >
       <DialogTrigger
         render={
-          <Button variant="ghost" size="lg" className="text-muted-foreground">
+          <Button variant="ghost" size="xl" className="text-muted-foreground">
             Vider
           </Button>
         }
@@ -79,7 +79,7 @@ export function ClearPlanButton() {
         <DialogFooter>
           <DialogClose
             render={
-              <Button variant="ghost" disabled={pending}>
+              <Button size="xl" variant="ghost" disabled={pending}>
                 Annuler
               </Button>
             }
@@ -90,6 +90,7 @@ export function ClearPlanButton() {
             onKeyDown={(e) => {
               if (e.repeat) e.preventDefault();
             }}
+            size="xl"
             variant="destructive"
             className="focus:ring-3 focus:ring-destructive/40"
             disabled={pending}

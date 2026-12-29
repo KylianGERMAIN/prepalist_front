@@ -72,9 +72,9 @@ describe("shoppingItemsReducer — suppressions et quantité", () => {
     item({ id: "c", checked: true }),
   ];
 
-  it("retire les items sélectionnés", () => {
-    const next = shoppingItemsReducer(state, { type: "remove", itemIds: ["a", "c"] });
-    expect(next.map((i) => i.id)).toEqual(["b"]);
+  it("retire l'item ciblé", () => {
+    const next = shoppingItemsReducer(state, { type: "remove", itemId: "a" });
+    expect(next.map((i) => i.id)).toEqual(["b", "c"]);
   });
 
   it("vide tout", () => {
@@ -98,6 +98,10 @@ describe("quantityLabel et usedLabel", () => {
     expect(quantityLabel(item({ quantity, unit }))).toBe(label);
     expect(usedLabel(item({ quantity, unit }))).toBe(used);
   });
+});
+
+it("usedLabel ne dit rien d'un article ajouté à la main", () => {
+  expect(usedLabel(item({ source: "MANUAL", quantity: 1.5, unit: "pièce" }))).toBeNull();
 });
 
 describe("sortItems", () => {

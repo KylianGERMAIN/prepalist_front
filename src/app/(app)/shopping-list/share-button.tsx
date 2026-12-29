@@ -29,7 +29,7 @@ export function ShareButton({ items }: { items: ShoppingListItem[] }) {
   }
 
   return (
-    <Button variant="ghost" size="lg" className="text-muted-foreground" onClick={share} disabled={nothingToBuy}>
+    <Button variant="ghost" size="xl" className="text-muted-foreground" onClick={share} disabled={nothingToBuy}>
       Partager
     </Button>
   );

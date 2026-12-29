@@ -96,7 +96,7 @@ export function MealDetailsDialog({
               </section>
             ) : null}
             <DialogFooter>
-              <Link href={cookHref(meal.id, servings)} className={buttonVariants()}>
+              <Link href={cookHref(meal.id, servings)} className={buttonVariants({ size: "xl" })}>
                 Cuisiner
               </Link>
             </DialogFooter>

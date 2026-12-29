@@ -1,6 +1,8 @@
 import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { PlanSlot } from "@/lib/models";
+import { SLOT_NAME } from "./planner-utils";
+import { servingsLabel } from "./servings-stepper";
 
 export function SlotCell({
   slot,
@@ -19,13 +21,14 @@ export function SlotCell({
 }) {
   const { meal } = slot;
   const name = meal?.name ?? (slot.away ? "Dehors" : "Ajouter");
+  const portions = meal && slot.servings > 1 ? servingsLabel(slot.servings) : null;
   const incomplete = meal?.ingredientCount === 0;
 
   return (
     <button
       type="button"
       aria-pressed={selected}
-      aria-label={`${label} : ${meal || slot.away ? name : "rien de prévu"}${incomplete ? ", ingrédients à compléter" : ""}`}
+      aria-label={`${label} : ${meal || slot.away ? name : "rien de prévu"}${portions ? `, ${portions}` : ""}${incomplete ? ", ingrédients à compléter" : ""}`}
       onClick={onSelect}
       className={cn(
         "flex min-h-14 w-full flex-1 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-left transition-colors sm:min-h-24 sm:flex-col sm:items-start sm:gap-1 sm:p-3",
@@ -40,9 +43,8 @@ export function SlotCell({
         {name}
       </span>
       <span className="flex items-center gap-1 text-[0.8125rem] text-muted-foreground">
-        <span className="max-sm:hidden">
-          {slot.slot === "LUNCH" ? "Midi" : "Soir"}
-          {meal?.tags[0] ? ` · ${meal.tags[0]}` : ""}
+        <span className="first-letter:uppercase max-sm:hidden">
+          {[SLOT_NAME[slot.slot], portions ?? meal?.tags[0]].filter(Boolean).join(" · ")}
         </span>
         {incomplete ? <CircleAlert aria-hidden className="size-3.5 text-warning-foreground" /> : null}
       </span>

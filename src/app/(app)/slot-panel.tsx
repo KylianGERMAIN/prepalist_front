@@ -7,8 +7,6 @@ import { AssignDialog, type NextSlotInfo } from "./assign-dialog";
 import { ServingsStepper, servingsLabel } from "./servings-stepper";
 import { cookHref } from "./meals/cook-href";
 
-const BIG = "h-11 px-4 max-sm:px-2.5 text-[0.9375rem] pointer-coarse:h-11";
-
 export function SlotPanel({
   ref,
   slot,
@@ -54,7 +52,7 @@ export function SlotPanel({
       onAssign={onAssign}
       onAway={onAway}
       trigger={
-        <Button variant={planned ? "outline" : "default"} className={cn(BIG, "max-sm:flex-1")}>
+        <Button size="xl" variant={planned ? "outline" : "default"} className="max-sm:flex-1">
           {planned ? "Choisir" : "Choisir un repas"}
         </Button>
       }
@@ -69,10 +67,12 @@ export function SlotPanel({
     >
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="min-w-0 flex-[1_1_18rem]">
-          <p className="font-medium text-accent">{when}</p>
-          <h2 className="text-[1.375rem] leading-tight font-semibold tracking-tight wrap-break-word sm:text-[1.625rem]">
-            {meal?.name ?? (slot.away ? "Dehors" : "Rien de prévu")}
-          </h2>
+          <div aria-live="polite">
+            <p className="font-medium text-accent">{when}</p>
+            <h2 className="text-[1.375rem] leading-tight font-semibold tracking-tight wrap-break-word sm:text-[1.625rem]">
+              {meal?.name ?? (slot.away ? "Dehors" : "Rien de prévu")}
+            </h2>
+          </div>
           {meal ? (
             <p className="text-muted-foreground">
               {[servingsLabel(servings), meal.rating ? `${meal.rating}/5` : null, meal.tags[0]].filter(Boolean).join(" · ")}
@@ -84,15 +84,16 @@ export function SlotPanel({
             <Link
               href={cookHref(meal.id, servings)}
               aria-label={`Cuisiner ${meal.name}`}
-              className={cn(buttonVariants(), BIG, "max-sm:w-full")}
+              className={cn(buttonVariants({ size: "xl" }), "max-sm:w-full")}
             >
               Cuisiner
             </Link>
           ) : null}
           {choose}
           <Button
+            size="xl"
             variant="outline"
-            className={cn(BIG, "max-sm:flex-1")}
+            className="max-sm:flex-1"
             disabled={suggesting}
             onClick={onSuggest}
           >
@@ -100,11 +101,15 @@ export function SlotPanel({
           </Button>
           {planned ? (
             <Button
+              size="icon-xl"
               variant="outline"
-              className={cn(BIG, "w-11 px-0")}
               aria-label="Plus d’options"
               aria-expanded={showMore}
-              onClick={() => setShowMore((v) => !v)}
+              onClick={() => {
+                // Refermé, le bouton qui annule le déplacement ne serait plus visible.
+                if (moving) onToggleMove();
+                setShowMore((v) => !v);
+              }}
             >
               •••
             </Button>
@@ -117,14 +122,15 @@ export function SlotPanel({
             <ServingsStepper value={servings} onChange={onServings} />
           ) : null}
           <Button
+            size="xl"
             variant="outline"
-            className={cn(BIG, moving && "border-accent ring-1 ring-accent")}
+            className={cn(moving && "border-accent ring-1 ring-accent")}
             aria-pressed={moving}
             onClick={onToggleMove}
           >
             Déplacer
           </Button>
-          <Button variant="outline" className={BIG} onClick={onClear}>
+          <Button size="xl" variant="outline" onClick={onClear}>
             Retirer
           </Button>
         </div>

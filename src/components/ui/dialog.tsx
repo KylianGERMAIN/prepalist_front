@@ -107,7 +107,7 @@ function DialogFooter({
       data-slot="dialog-footer"
       className={cn(
         // Collé en bas ; décalage négatif, car `sticky` s'arrête au padding du conteneur.
-        "sticky -bottom-5 z-10 -mx-5 -mb-5 flex flex-col-reverse gap-2 border-t bg-popover px-5 py-4 *:h-11 *:px-4 *:text-[0.9375rem] sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:flex-row sm:justify-end sm:px-6",
+        "sticky -bottom-5 z-10 -mx-5 -mb-5 flex flex-col-reverse gap-2 border-t bg-popover px-5 py-4 sm:-bottom-6 sm:-mx-6 sm:-mb-6 sm:flex-row sm:justify-end sm:px-6",
         className
       )}
       {...props}

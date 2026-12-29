@@ -135,6 +135,7 @@ export function AssignDialog({
           <DialogFooter className="sm:justify-between">
             <Button
               type="button"
+              size="xl"
               variant="outline"
               onClick={() => {
                 setOpen(false);
@@ -144,7 +145,7 @@ export function AssignDialog({
             >
               Je mange dehors
             </Button>
-            <Button ref={submitRef} type="submit" className="focus:ring-3 focus:ring-ring/50" disabled={!selected}>
+            <Button size="xl" ref={submitRef} type="submit" className="focus:ring-3 focus:ring-ring/50" disabled={!selected}>
               Enregistrer
             </Button>
           </DialogFooter>

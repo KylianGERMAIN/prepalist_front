@@ -13,7 +13,7 @@ export function SyncButton({ dismissedCount }: { dismissedCount: number }) {
   return (
     <Button
       variant="outline"
-      size="lg"
+      size="xl"
       disabled={pending}
       title="Ramène les articles retirés. Les quantités issues des plats sont recalculées."
       onClick={() =>

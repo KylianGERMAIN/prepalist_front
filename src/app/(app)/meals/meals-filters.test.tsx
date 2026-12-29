@@ -40,6 +40,20 @@ describe("MealsFilters", () => {
     expect(replace).not.toHaveBeenCalled();
   });
 
+  it("garde ce qui est tapé pendant que la recherche précédente revient", () => {
+    query = "";
+    const { rerender } = render(<MealsFilters tags={TAGS} />);
+    type("po");
+    act(() => vi.runAllTimers());
+    type("poulet");
+    query = "name=po";
+    rerender(<MealsFilters tags={TAGS} />);
+    expect(input()).toHaveValue("poulet");
+    act(() => vi.runAllTimers());
+
+    expect(replace).toHaveBeenLastCalledWith("/meals?name=poulet", { scroll: false });
+  });
+
   it("suit l’URL quand elle change sans le champ", () => {
     query = "name=riz";
     const { rerender } = render(<MealsFilters tags={TAGS} />);

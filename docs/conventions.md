@@ -4,9 +4,9 @@ Chaque convention cite le fichier et le symbole qui l'appliquent, jamais un num�
 
 ## Mutation optimiste : `useOptimistic` + transition + toast « Annuler »
 
-Schéma suivi par les trois écrans éditables : `PlanGrid` (`src/app/(app)/plan-grid.tsx`), `MealsList` (`src/app/(app)/meals/meals-table.tsx`), `ShoppingListView` (`src/app/(app)/shopping-list/shopping-list-view.tsx`).
+Schéma suivi par les trois écrans éditables : `PlanGrid` (`src/app/(app)/plan-grid.tsx`), `MealsList` (`src/app/(app)/meals/meals-list.tsx`), `ShoppingListView` (`src/app/(app)/shopping-list/shopping-list-view.tsx`).
 
-1. `useOptimistic(props, reducer)` dérive l'état affiché des props serveur. Le reducer est une fonction pure : `stateReducer` dans `meals-table.tsx`, `slotsReducer` dans `planner-utils.ts` (testé dans `planner-utils.test.ts`), `shoppingItemsReducer` dans `shopping-list-utils.ts`.
+1. `useOptimistic(props, reducer)` dérive l'état affiché des props serveur. Le reducer est une fonction pure : `stateReducer` dans `meals-list.tsx`, `slotsReducer` dans `planner-utils.ts` (testé dans `planner-utils.test.ts`), `shoppingItemsReducer` dans `shopping-list-utils.ts`.
 2. Dans `startTransition(async () => …)` : `dispatch` de l'action optimiste, puis `await` de la Server Action.
 3. Sur `!res.ok` : `toast.error(res.error)`. L'état optimiste est abandonné à la fin de la transition.
 4. Sur succès, quand l'action détruit quelque chose : `toast.success(…, { action: { label: "Annuler", onClick } })`, où `onClick` rejoue l'opération inverse.
@@ -35,7 +35,7 @@ Exemple réel, `handleClear` dans `PlanGrid` :
 
 Les valeurs nécessaires à l'annulation (`meal`, `servings`) sont capturées avant la transition. `handleUndo` repasse par le même schéma.
 
-Exception, `handleSuggest` dans `PlanGrid` : le repas est tiré par l'API, donc aucun `dispatch` avant la réponse, et le bouton est désactivé en attendant.
+Exception, `handleSuggest` dans `PlanGrid` : le repas est tiré par l'API, donc aucun `dispatch` avant la réponse, et le bouton est désactivé en attendant. `handleServings` attend, lui, la fin des appuis : l'API décoche un article acheté dès que sa quantité augmente, une valeur intermédiaire ne doit donc pas partir.
 
 Autres « Annuler » : `handleMove` dans `PlanGrid`, qui rejoue le déplacement en sens inverse ; `removeOne` dans `ShoppingListView`, qui recrée l'article manuel par `addManualItem`.
 
@@ -125,6 +125,10 @@ src/
 - Palette « Graphite » : encre en `primary` pour l'action, bleu en `accent` pour l'état (commit `bdbdc56`).
 
 À ce jour, aucune couleur en dur (hex, `oklch`, palette Tailwind `bg-red-500`…) n'apparaît dans `src/` hors de `globals.css`, sauf dans `src/app/manifest.ts`, qui ne peut pas lire les variables CSS.
+
+## Taille des boutons
+
+Une action principale (panneau, pied de modale, en-tête d'écran) prend `size="xl"`, ou `icon-xl` sans texte : 44 px, à la souris comme au doigt (`buttonVariants`, `src/components/ui/button.tsx`). Un `h-11` en `className` ne suffit pas : la taille par défaut porte `pointer-coarse:h-9`, qui l'emporte au doigt.
 
 ## Types générés depuis l'OpenAPI
 

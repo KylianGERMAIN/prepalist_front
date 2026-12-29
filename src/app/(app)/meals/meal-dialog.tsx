@@ -163,7 +163,7 @@ export function MealDialog({
       <DialogTrigger
         render={
           trigger ?? (
-            <Button size="lg">
+            <Button size="xl">
               Nouveau repas
             </Button>
           )
@@ -205,7 +205,7 @@ export function MealDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="meal-description">Description</Label>
+              <Label htmlFor="meal-description">Préparation</Label>
               <Textarea
                 id="meal-description"
                 placeholder="Procédé, cuisson, astuces…"
@@ -226,7 +226,7 @@ export function MealDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  size="lg"
+                  size="xl"
                   onClick={() => lines.append(NEW_LINE())}
                 >
                   Ajouter un ingrédient
@@ -278,7 +278,8 @@ export function MealDialog({
                   <Button
                     type="button"
                     variant="ghost"
-                    className="size-11 px-0 text-muted-foreground pointer-coarse:h-11"
+                    size="icon-xl"
+                    className="text-muted-foreground"
                     onClick={() => lines.remove(index)}
                     title="Retirer la ligne"
                   >
@@ -289,7 +290,7 @@ export function MealDialog({
             </div>
 
             <DialogFooter>
-              <Button ref={submitRef} type="submit" className="focus:ring-3 focus:ring-ring/50" disabled={isSubmitting}>
+              <Button size="xl" ref={submitRef} type="submit" className="focus:ring-3 focus:ring-ring/50" disabled={isSubmitting}>
                 {isSubmitting ? "Enregistrement…" : "Enregistrer"}
               </Button>
             </DialogFooter>
