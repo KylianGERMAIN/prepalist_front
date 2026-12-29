@@ -5,7 +5,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ShoppingListItem } from "@/lib/models";
 import { type Aisle, aisleLabel } from "@/lib/aisles";
-import { groupByAisle, quantityLabel, sortItems } from "./shopping-list-utils";
+import { groupByAisle, quantityLabel, sortItems, usedLabel } from "./shopping-list-utils";
 
 // Une ligne cochée laisse sa place à la suivante : sans ce délai, un double tap coche les deux.
 const TAP_GUARD_MS = 400;
@@ -77,6 +77,7 @@ function StoreRow({
   onSetChecked: (item: ShoppingListItem, checked: boolean) => void;
 }) {
   const quantity = quantityLabel(item);
+  const used = usedLabel(item);
   return (
     <li>
       <button
@@ -97,8 +98,9 @@ function StoreRow({
         </span>
         <span className={cn("flex-1", item.checked && "text-muted-foreground line-through")}>{item.name}</span>
         {quantity ? (
-          <span className={cn("tabular-nums text-muted-foreground", item.checked && "line-through")}>
+          <span className={cn("text-right tabular-nums text-muted-foreground", item.checked && "line-through")}>
             {quantity}
+            {used ? <span className="block text-sm">{used}</span> : null}
           </span>
         ) : null}
       </button>

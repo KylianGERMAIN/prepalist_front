@@ -28,6 +28,7 @@ import {
   shoppingItemsReducer,
   groupByAisle,
   subscribeStoreMode,
+  usedLabel,
   writeStoreMode,
 } from "./shopping-list-utils";
 import { AddItemForm } from "./add-item-form";
@@ -363,6 +364,7 @@ function QuantityEditor({
   const [draft, setDraft] = useState("");
   const buttonRef = useRef<HTMLButtonElement>(null);
   const label = quantityLabel(item);
+  const used = usedLabel(item);
 
   function close() {
     setEditing(false);
@@ -410,17 +412,18 @@ function QuantityEditor({
       ref={buttonRef}
       type="button"
       disabled={disabled}
-      aria-label={`Modifier la quantité de ${item.name} (${label})`}
+      aria-label={`Modifier la quantité de ${item.name} (${[label, used].filter(Boolean).join(", ")})`}
       onClick={() => {
         setDraft(item.quantity != null ? String(item.quantity) : "");
         setEditing(true);
       }}
       className={cn(
-        "rounded px-1 text-sm tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none",
+        "rounded px-1 text-right text-sm tabular-nums text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none",
         item.checked && "line-through",
       )}
     >
       {label}
+      {used ? <span className="block text-xs">{used}</span> : null}
     </button>
   );
 }

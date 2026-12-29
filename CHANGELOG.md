@@ -11,6 +11,10 @@ et le projet respecte le [Semantic Versioning](https://semver.org/lang/fr/).
 
 - **Mode cuisine** : depuis un créneau ou une fiche, quantités calculées pour tes portions, étapes à cocher, écran qui reste allumé et note à la fin.
 
+### Modifié
+
+- **Liste de courses** : un article vendu entier s'affiche à la quantité à acheter (« 1 rouleau », avec « 0,25 utilisé » dessous), partage compris.
+
 ## [0.6.1] - 2026-12-09
 
 ### Modifié

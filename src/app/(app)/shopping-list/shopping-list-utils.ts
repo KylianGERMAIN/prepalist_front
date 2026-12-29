@@ -1,5 +1,6 @@
 import type { ShoppingListItem } from "@/lib/models";
-import { formatUnit } from "@/lib/units";
+import { formatQuantity, roundQuantity } from "@/lib/quantity";
+import { formatUnit, isSoldWhole } from "@/lib/units";
 import type { Aisle } from "@/lib/aisles";
 
 export type ShoppingItemAction =
@@ -33,8 +34,19 @@ export function shoppingItemsReducer(
   }
 }
 
+/** Quantité à prendre en magasin : un article vendu entier s'arrondit au-dessus. */
 export function quantityLabel(item: ShoppingListItem): string {
-  return [item.quantity, formatUnit(item.quantity, item.unit)].filter(Boolean).join(" ");
+  if (item.quantity == null) return item.unit ?? "";
+  const needed = roundQuantity(item.quantity);
+  const toBuy = isSoldWhole(item.unit) ? Math.ceil(needed) : needed;
+  return `${formatQuantity(toBuy)} ${formatUnit(toBuy, item.unit)}`.trimEnd();
+}
+
+/** Ce que les plats consomment vraiment, quand `quantityLabel` a arrondi. */
+export function usedLabel(item: ShoppingListItem): string | null {
+  if (item.quantity == null || !isSoldWhole(item.unit)) return null;
+  const needed = roundQuantity(item.quantity);
+  return Number.isInteger(needed) ? null : `${formatQuantity(needed)} utilisé`;
 }
 
 /** À acheter d'abord, achetés en bas ; ordre alphabétique dans chaque groupe. */
@@ -102,18 +114,13 @@ export function writeStoreMode(value: boolean): void {
   storeModeListeners.forEach((listener) => listener());
 }
 
-const QUANTITY = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
-
 /** Texte à partager : articles encore à acheter seulement, quantités au format français. */
 export function formatListAsText(items: ShoppingListItem[]): string {
   const toBuy = sortItems(items).filter((item) => !item.checked);
   if (toBuy.length === 0) return "Courses — rien à acheter";
-  const lines = toBuy.map((item) => {
-    if (item.quantity == null) return `- ${item.name}`;
-    // L'accord suit le nombre affiché, arrondi : 1,999 s'écrit « 2 pièces ».
-    const shown = Math.round(item.quantity * 100) / 100;
-    return `- ${item.name} — ${`${QUANTITY.format(shown)} ${formatUnit(shown, item.unit)}`.trimEnd()}`;
-  });
+  const lines = toBuy.map((item) =>
+    item.quantity == null ? `- ${item.name}` : `- ${item.name} — ${quantityLabel(item)}`,
+  );
   const count = toBuy.length === 1 ? "1 article" : `${toBuy.length} articles`;
   return [`Courses — ${count}`, "", ...lines].join("\n");
 }
