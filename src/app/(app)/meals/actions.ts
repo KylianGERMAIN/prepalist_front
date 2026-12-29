@@ -41,6 +41,7 @@ export async function updateMeal(id: string, input: UpdateMealInput): Promise<Ac
   const { error } = await api.PATCH("/meals/{id}", { params: { path: { id } }, body: input });
   if (error) return { ok: false, error: errorText(error) };
   revalidatePath("/meals");
+  revalidatePath("/review");
   return { ok: true };
 }
 
@@ -50,6 +51,21 @@ export async function deleteMeal(id: string): Promise<ActionResult> {
   if (error) return { ok: false, error: errorText(error) };
   revalidatePath("/meals");
   return { ok: true };
+}
+
+/** Propose sa recette au catalogue ; `withdraw` la reprend. Le compteur de l'admin est dans le layout. */
+export async function submitMeal(
+  id: string,
+  withdraw = false,
+): Promise<{ ok: true; meal: Meal } | { ok: false; error: string }> {
+  const api = await serverApi();
+  const params = { path: { id } };
+  const { data, error } = withdraw
+    ? await api.POST("/meals/{id}/withdraw", { params })
+    : await api.POST("/meals/{id}/submit", { params });
+  if (error || !data) return { ok: false, error: errorText(error) };
+  revalidatePath("/", "layout");
+  return { ok: true, meal: data };
 }
 
 export async function setMealState(

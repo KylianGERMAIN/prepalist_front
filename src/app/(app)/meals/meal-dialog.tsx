@@ -78,11 +78,14 @@ function FieldError({ message }: { message?: string }) {
 export function MealDialog({
   mode,
   mealId,
+  meal,
   isAdmin = false,
   trigger,
 }: {
   mode: "create" | "edit";
   mealId?: string;
+  /** Déjà chargée : une recette en attente n'est pas lisible par `getMeal` hors de son auteur. */
+  meal?: Meal;
   /** À la création, l'admin publie au catalogue sauf s'il garde la recette pour lui. */
   isAdmin?: boolean;
   trigger?: ReactElement;
@@ -119,7 +122,9 @@ export function MealDialog({
     void listTags()
       .then(setTagSuggestions)
       .catch(() => setTagSuggestions([]));
-    if (mode === "edit" && mealId) {
+    if (meal) {
+      reset(toDefaults(meal));
+    } else if (mode === "edit" && mealId) {
       setLoading(true);
       const full = await getMeal(mealId);
       setLoading(false);

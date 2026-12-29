@@ -19,8 +19,9 @@ Le schéma de données et les flux métier sont documentés côté API :
 | Proxy | Garde des routes et refresh du token | `src/proxy.ts`, `proxy` |
 
 - Les pages de `src/app/(app)/` sont des Server Components `async` qui appellent `serverApi()` puis rendent un composant client avec les données : `PlannerPage` (`src/app/(app)/page.tsx`), `MealsPage` (`src/app/(app)/meals/page.tsx`).
-- Les Server Actions sont regroupées par écran : `src/app/(app)/meals/actions.ts`, `src/app/(app)/planner-actions.ts`, `src/app/(app)/settings-actions.ts`, `src/app/(app)/shopping-list/shopping-list-actions.ts`.
+- Les Server Actions sont regroupées par écran : `src/app/(app)/meals/actions.ts`, `src/app/(app)/planner-actions.ts`, `src/app/(app)/review/actions.ts`, `src/app/(app)/settings-actions.ts`, `src/app/(app)/shopping-list/shopping-list-actions.ts`.
 - Une mutation renvoie un `ActionResult` et, en cas de succès, appelle `revalidatePath` sur les pages qu'elle modifie (`toggleChecked`, `generatePlan`). Exception : `createIngredient` (`src/app/(app)/meals/actions.ts`) ne revalide rien et renvoie l'ingrédient créé à l'appelant.
+- Proposer, retirer ou valider une recette revalide le layout (`revalidatePath("/", "layout")`) : le compteur « À valider » du menu y est lu (`AppLayout`), pour l'admin seul.
 - Les lectures à la demande depuis le client passent aussi par des Server Actions : `getMeal` et `searchIngredients` (`src/app/(app)/meals/actions.ts`), `searchMeals` (`src/app/(app)/planner-actions.ts`).
 - Une Server Action est une requête POST sur la route de la page : le matcher du proxy la couvre comme la page ([doc Next, Proxy](https://nextjs.org/docs/app/api-reference/file-conventions/proxy)).
 

@@ -22,11 +22,13 @@ export function IngredientCombobox({
   value,
   label,
   defaultUnit,
+  canCreate = true,
   onSelect,
 }: {
   value?: string;
   label?: string;
   defaultUnit?: Unit;
+  canCreate?: boolean;
   onSelect: (ingredient: Ingredient) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -100,7 +102,7 @@ export function IngredientCombobox({
                   {ing.name}
                 </CommandItem>
               ))}
-              {trimmed && !exactExists ? (
+              {canCreate && trimmed && !exactExists ? (
                 <CommandItem value={`__create__${trimmed}`} onSelect={handleCreate}>
                   <Plus className="mr-2 size-4" />
                   Créer « {trimmed} »
