@@ -5,7 +5,7 @@ import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -163,8 +163,7 @@ export function MealDialog({
       <DialogTrigger
         render={
           trigger ?? (
-            <Button>
-              <Plus className="mr-2 size-4" />
+            <Button size="lg">
               Nouveau repas
             </Button>
           )
@@ -227,11 +226,10 @@ export function MealDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
+                  size="lg"
                   onClick={() => lines.append(NEW_LINE())}
                 >
-                  <Plus className="mr-2 size-4" />
-                  Ligne
+                  Ajouter un ingrédient
                 </Button>
               </div>
 
@@ -280,7 +278,7 @@ export function MealDialog({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="sm"
+                    className="size-11 px-0 text-muted-foreground pointer-coarse:h-11"
                     onClick={() => lines.remove(index)}
                     title="Retirer la ligne"
                   >

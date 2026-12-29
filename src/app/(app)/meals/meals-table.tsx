@@ -1,18 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Pencil, Trash2 } from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import type { MealSummary, UpdateMealStateInput } from "@/lib/models";
@@ -30,7 +19,7 @@ function stateReducer(meals: MealSummary[], { mealId, patch }: StatePatch): Meal
   return meals.map((meal) => (meal.id === mealId ? { ...meal, ...patch } : meal));
 }
 
-export function MealsTable({ meals, isAdmin }: { meals: MealSummary[]; isAdmin: boolean }) {
+export function MealsList({ meals, isAdmin }: { meals: MealSummary[]; isAdmin: boolean }) {
   const [optimisticMeals, patchOptimistic] = useOptimistic(meals, stateReducer);
   const [, startTransition] = useTransition();
 
@@ -45,64 +34,26 @@ export function MealsTable({ meals, isAdmin }: { meals: MealSummary[]; isAdmin: 
   if (optimisticMeals.length === 0) {
     return (
       <p className="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground">
-        {isAdmin ? "Aucun repas. Crée ton premier repas pour commencer." : "Aucun repas."}
+        {isAdmin ? "Aucun repas ici. Change la recherche, ou crée un repas." : "Aucun repas ici. Change la recherche."}
       </p>
     );
   }
 
   return (
-    // Sous `sm`, chaque ligne devient un bloc : nom et note, puis tags et actions.
-    <Table className="max-sm:block">
-      <TableHeader className="max-sm:sr-only">
-        <TableRow>
-          <TableHead className="text-xs uppercase tracking-wider text-muted-foreground">Nom</TableHead>
-          <TableHead className="text-xs uppercase tracking-wider text-muted-foreground">Tags</TableHead>
-          {isAdmin && (
-            <TableHead className="text-right text-xs uppercase tracking-wider text-muted-foreground">Actions</TableHead>
-          )}
-        </TableRow>
-      </TableHeader>
-      <TableBody className="max-sm:block">
-        {optimisticMeals.map((meal) => (
-          <MealRow
-            key={meal.id}
-            meal={meal}
-            isAdmin={isAdmin}
-            onRate={(rating) => updateState(meal.id, { rating })}
-          />
-        ))}
-      </TableBody>
-    </Table>
-  );
-}
-
-function RatingSelect({
-  mealName,
-  rating,
-  onRate,
-}: {
-  mealName: string;
-  rating: number | null;
-  onRate: (rating: number | null) => void;
-}) {
-  return (
-    <NativeSelect
-      aria-label={`Note de ${mealName}`}
-      className="ml-auto w-28 shrink-0"
-      value={rating ?? ""}
-      onChange={(e) => onRate(e.target.value ? Number(e.target.value) : null)}
-    >
-      <option value="">Non noté</option>
-      {RATINGS.map((value) => (
-        <option key={value} value={value}>
-          {value}/5
-        </option>
+    <ul className="grid items-start gap-2 md:grid-cols-2 md:gap-3 lg:grid-cols-3">
+      {optimisticMeals.map((meal) => (
+        <MealCard
+          key={meal.id}
+          meal={meal}
+          isAdmin={isAdmin}
+          onRate={(rating) => updateState(meal.id, { rating })}
+        />
       ))}
-    </NativeSelect>
+    </ul>
   );
 }
 
-function MealRow({
+function MealCard({
   meal,
   isAdmin,
   onRate,
@@ -111,68 +62,68 @@ function MealRow({
   isAdmin: boolean;
   onRate: (rating: number | null) => void;
 }) {
+  const [showMore, setShowMore] = useState(false);
+  const details = [meal.rating ? `${meal.rating}/5` : null, ...meal.tags].filter(Boolean).join(" · ");
+
   return (
-    <TableRow className="max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:py-1">
-      <TableCell className="font-medium whitespace-normal max-sm:w-full">
-        <span className="flex items-center gap-2">
-          <MealDetailsDialog
-            mealId={meal.id}
-            trigger={
-              <button
-                type="button"
-                className="rounded-sm text-left underline-offset-4 hover:underline focus-visible:outline-2 [@media(hover:none)]:underline focus-visible:outline-ring"
-              >
-                {meal.name}
-              </button>
-            }
-          />
-          <RatingSelect mealName={meal.name} rating={meal.rating} onRate={onRate} />
-        </span>
-      </TableCell>
-      <TableCell className="whitespace-normal max-sm:min-w-0 max-sm:flex-1">
-        <span className="flex flex-wrap gap-1 pointer-coarse:gap-2">
-          {meal.ingredientCount === 0 ? <IncompleteBadge /> : null}
-          {meal.tags.map((tag) => (
-            <Badge
-              key={tag}
-              variant="secondary"
-              render={<Link href={`/meals?tag=${encodeURIComponent(tag)}`} title={`Filtrer sur « ${tag} »`} />}
+    <li className="rounded-xl border bg-card transition-colors hover:border-muted-foreground">
+      <div className="flex items-center">
+        <MealDetailsDialog
+          mealId={meal.id}
+          trigger={
+            <button
+              type="button"
+              className="flex min-h-16 min-w-0 flex-1 flex-col justify-center gap-0.5 rounded-xl py-2.5 pl-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              {tag}
-            </Badge>
-          ))}
-        </span>
-      </TableCell>
-      {isAdmin && (
-        <TableCell className="text-right">
-          <span className="flex justify-end gap-1">
-            <MealDialog
-              mode="edit"
-              mealId={meal.id}
-              trigger={
-                <Button variant="ghost" size="sm" title="Modifier">
-                  <Pencil className="size-4" />
-                </Button>
-              }
-            />
-            <ConfirmDialog
-              title="Supprimer ce repas ?"
-              description={`« ${meal.name} » sera définitivement supprimé.`}
-              confirmLabel="Supprimer"
-              onConfirm={async () => {
-                const res = await deleteMeal(meal.id);
-                if (res.ok) toast.success("Repas supprimé");
-                else toast.error(res.error);
-              }}
-              trigger={
-                <Button variant="ghost" size="sm" title="Supprimer">
-                  <Trash2 className="size-4" />
-                </Button>
-              }
-            />
-          </span>
-        </TableCell>
-      )}
-    </TableRow>
+              <span className="leading-tight font-medium wrap-break-word">{meal.name}</span>
+              {details ? <span className="text-sm text-muted-foreground">{details}</span> : null}
+              {meal.ingredientCount === 0 ? <IncompleteBadge /> : null}
+            </button>
+          }
+        />
+        <Button
+          variant="ghost"
+          className="mx-1 h-11 w-11 px-0 text-muted-foreground pointer-coarse:h-11"
+          aria-label={`Options pour ${meal.name}`}
+          aria-expanded={showMore}
+          onClick={() => setShowMore((v) => !v)}
+        >
+          •••
+        </Button>
+      </div>
+      {showMore ? (
+        <div className="flex flex-wrap items-center gap-2 border-t px-4 py-3">
+          <NativeSelect
+            aria-label={`Note de ${meal.name}`}
+            className="w-28"
+            value={meal.rating ?? ""}
+            onChange={(e) => onRate(e.target.value ? Number(e.target.value) : null)}
+          >
+            <option value="">Non noté</option>
+            {RATINGS.map((value) => (
+              <option key={value} value={value}>
+                {value}/5
+              </option>
+            ))}
+          </NativeSelect>
+          {isAdmin ? (
+            <>
+              <MealDialog mode="edit" mealId={meal.id} trigger={<Button variant="outline">Modifier</Button>} />
+              <ConfirmDialog
+                title="Supprimer ce repas ?"
+                description={`« ${meal.name} » sera définitivement supprimé.`}
+                confirmLabel="Supprimer"
+                onConfirm={async () => {
+                  const res = await deleteMeal(meal.id);
+                  if (res.ok) toast.success("Repas supprimé");
+                  else toast.error(res.error);
+                }}
+                trigger={<Button variant="destructive">Supprimer</Button>}
+              />
+            </>
+          ) : null}
+        </div>
+      ) : null}
+    </li>
   );
 }

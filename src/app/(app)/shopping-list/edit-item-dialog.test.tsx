@@ -20,7 +20,7 @@ function openFor(source: ShoppingItemSource, unit: string | null, canEditIngredi
     aisle: "PRODUCE",
   } as ShoppingListItem;
   render(
-    <EditItemDialog item={item} canEditIngredient={canEditIngredient} trigger={<button>Modifier</button>} />,
+    <EditItemDialog item={item} canEditIngredient={canEditIngredient} onRemove={vi.fn()} trigger={<button>Modifier</button>} />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Modifier" }));
 }

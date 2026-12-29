@@ -1,7 +1,6 @@
 "use client";
 
 import { toast } from "sonner";
-import { Share2 } from "lucide-react";
 import type { ShoppingListItem } from "@/lib/models";
 import { Button } from "@/components/ui/button";
 import { formatListAsText } from "./shopping-list-utils";
@@ -30,8 +29,7 @@ export function ShareButton({ items }: { items: ShoppingListItem[] }) {
   }
 
   return (
-    <Button variant="ghost" size="sm" onClick={share} disabled={nothingToBuy}>
-      <Share2 className="mr-2 size-4" />
+    <Button variant="ghost" size="lg" className="text-muted-foreground" onClick={share} disabled={nothingToBuy}>
       Partager
     </Button>
   );

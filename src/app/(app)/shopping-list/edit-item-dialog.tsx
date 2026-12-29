@@ -21,6 +21,7 @@ import { AisleSelect } from "@/components/aisle-select";
 import { AISLES } from "@/lib/aisles";
 import type { ShoppingListItem, UpdateShoppingItemInput } from "@/lib/models";
 import { updateIngredientAisle, updateItem } from "./shopping-list-actions";
+import { usedLabel } from "./shopping-list-utils";
 
 const schema = z.object({
   name: z.string().min(1, "Nom requis."),
@@ -34,13 +35,16 @@ type FormValues = z.infer<typeof schema>;
 export function EditItemDialog({
   item,
   trigger,
+  onRemove,
   canEditIngredient = false,
 }: {
   item: ShoppingListItem;
   trigger: ReactElement;
+  onRemove: () => void;
   canEditIngredient?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const used = usedLabel(item);
   const ingredientId = item.source === "DERIVED" ? item.ingredientId : null;
   // Le rayon d'un article issu des plats est celui de son ingrédient : seul l'admin le corrige.
   const aisleEditable = !ingredientId || canEditIngredient;
@@ -106,7 +110,7 @@ export function EditItemDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={trigger} />
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Modifier l&apos;article</DialogTitle>
         </DialogHeader>
@@ -134,6 +138,7 @@ export function EditItemDialog({
               <UnitSelect id="edit-item-unit" current={item.unit ?? ""} {...register("unit")} />
             </div>
           </div>
+          {used ? <p className="text-sm text-muted-foreground">{used} dans les plats prévus.</p> : null}
           {aisleEditable ? (
             <div className="space-y-2">
               <Label htmlFor="edit-item-aisle">Rayon</Label>
@@ -151,7 +156,17 @@ export function EditItemDialog({
           {errors.unit?.message ? (
             <p className="text-sm text-destructive">{errors.unit.message}</p>
           ) : null}
-          <DialogFooter>
+          <DialogFooter className="sm:justify-between">
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                setOpen(false);
+                onRemove();
+              }}
+            >
+              Supprimer
+            </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Enregistrement…" : "Enregistrer"}
             </Button>

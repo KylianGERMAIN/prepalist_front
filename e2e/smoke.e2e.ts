@@ -13,9 +13,9 @@ test("un repas planifié arrive dans la liste de courses, et la coche tient", as
   await page.getByLabel("E-mail").fill(account.email);
   await page.getByLabel("Mot de passe").fill(account.password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page.getByRole("heading", { name: "Mon plan" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ma semaine" })).toBeVisible();
 
-  await page.getByRole("button", { name: /Ajouter/ }).first().click();
+  await page.getByRole("button", { name: "Choisir un repas" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox").click();
   await page.getByPlaceholder("Rechercher un repas…").fill(meal);

@@ -2,7 +2,6 @@
 
 import { useTransition } from "react";
 import { toast } from "sonner";
-import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { syncShoppingList } from "./shopping-list-actions";
 
@@ -14,7 +13,7 @@ export function SyncButton({ dismissedCount }: { dismissedCount: number }) {
   return (
     <Button
       variant="outline"
-      size="sm"
+      size="lg"
       disabled={pending}
       title="Ramène les articles retirés. Les quantités issues des plats sont recalculées."
       onClick={() =>
@@ -25,7 +24,6 @@ export function SyncButton({ dismissedCount }: { dismissedCount: number }) {
         })
       }
     >
-      <RotateCcw className="mr-2 size-4" />
       Restaurer ({dismissedCount})
     </Button>
   );

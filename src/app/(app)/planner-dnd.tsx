@@ -68,7 +68,7 @@ export function DndSlot({
         setDropRef(node);
       }}
       className={cn(
-        "group/dnd relative flex min-w-0 flex-1 rounded-md",
+        "group/dnd relative flex min-w-0 flex-1 rounded-xl",
         isDragging && "opacity-40",
         isOver && !isDragging && "ring-2 ring-accent",
       )}
@@ -82,8 +82,8 @@ export function DndSlot({
           {...listeners}
           aria-label={`Déplacer ${label}`}
           title="Déplacer"
-          // touch-none : sans lui le navigateur prend le geste pour un défilement.
-          className="absolute right-0.5 bottom-0.5 z-10 touch-none rounded p-1.5 pointer-coarse:max-lg:p-2.5 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/dnd:opacity-100 [@media(hover:none)]:opacity-70"
+          // Au doigt, « Déplacer » du panneau remplace la poignée.
+          className="absolute right-1 bottom-1 z-10 rounded p-1.5 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/dnd:opacity-100 [@media(hover:none)]:hidden"
         >
           <GripVertical className="size-3.5" />
         </button>

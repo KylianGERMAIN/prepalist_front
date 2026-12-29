@@ -7,6 +7,7 @@ import {
   quantityLabel,
   shoppingItemsReducer,
   sortItems,
+  splitColumns,
   usedLabel,
 } from "./shopping-list-utils";
 
@@ -79,16 +80,6 @@ describe("shoppingItemsReducer — suppressions et quantité", () => {
   it("vide tout", () => {
     expect(shoppingItemsReducer(state, { type: "clear" })).toEqual([]);
   });
-
-  it("change la quantité de l'item ciblé", () => {
-    const next = shoppingItemsReducer(state, {
-      type: "setQuantity",
-      itemId: "b",
-      quantity: 3,
-    });
-    expect(next[1].quantity).toBe(3);
-    expect(next[0]).toBe(state[0]);
-  });
 });
 
 describe("quantityLabel et usedLabel", () => {
@@ -102,7 +93,7 @@ describe("quantityLabel et usedLabel", () => {
     [0.5, "c.à.s", "0,5 c.à.s", null],
     // Unité libre d'avant le jeu fermé : on ignore si elle se vend entière.
     [0.5, "botte", "0,5 botte", null],
-    [null, "pièce", "pièce", null],
+    [null, "pièce", "", null],
   ])("%s %s → %s", (quantity, unit, label, used) => {
     expect(quantityLabel(item({ quantity, unit }))).toBe(label);
     expect(usedLabel(item({ quantity, unit }))).toBe(used);
@@ -115,16 +106,6 @@ describe("sortItems", () => {
     const sorted = sortItems(input);
     expect(sorted.map((i) => i.name)).toEqual(["Ail", "Œufs"]);
     expect(input[0].name).toBe("Œufs");
-  });
-
-  it("range les achetés en bas, chaque groupe par ordre alphabétique", () => {
-    const sorted = sortItems([
-      item({ id: "1", name: "Ail", checked: true }),
-      item({ id: "2", name: "Œufs" }),
-      item({ id: "3", name: "Beurre" }),
-      item({ id: "4", name: "Crème", checked: true }),
-    ]);
-    expect(sorted.map((i) => i.name)).toEqual(["Beurre", "Œufs", "Ail", "Crème"]);
   });
 });
 
@@ -175,21 +156,34 @@ describe("groupByAisle", () => {
     ]);
   });
 
-  it("met les achetés en bas de leur rayon", () => {
+  it("ne déplace ni article ni rayon quand on coche", () => {
     expect(
       sections([
         item({ id: "1", name: "Ail", aisle: "PRODUCE", checked: true }),
-        item({ id: "2", name: "Poireaux", aisle: "PRODUCE" }),
+        item({ id: "2", name: "Poireaux", aisle: "PRODUCE", checked: true }),
+        item({ id: "3", name: "Lait", aisle: "DAIRY" }),
       ]),
-    ).toEqual([["PRODUCE", ["Poireaux", "Ail"], 1]]);
+    ).toEqual([
+      ["PRODUCE", ["Ail", "Poireaux"], 0],
+      ["DAIRY", ["Lait"], 1],
+    ]);
+  });
+});
+
+describe("splitColumns", () => {
+  const section = (aisle: "PRODUCE" | "DAIRY" | "OTHER", count: number) => ({
+    aisle,
+    items: Array.from({ length: count }, (_, i) => item({ id: `${aisle}${i}` })),
+    remaining: count,
   });
 
-  it("descend en bas un rayon entièrement acheté", () => {
-    expect(
-      sections([
-        item({ id: "1", name: "Pommes", aisle: "PRODUCE", checked: true }),
-        item({ id: "2", name: "Lait", aisle: "DAIRY" }),
-      ]).map(([aisle]) => aisle),
-    ).toEqual(["DAIRY", "PRODUCE"]);
+  it("équilibre les colonnes sans changer l'ordre", () => {
+    const columns = splitColumns([section("PRODUCE", 8), section("DAIRY", 8), section("OTHER", 8)], 3);
+    expect(columns.map((c) => c.map((s) => s.aisle))).toEqual([["PRODUCE"], ["DAIRY"], ["OTHER"]]);
+  });
+
+  it("garde tous les rayons, même moins nombreux que les colonnes", () => {
+    expect(splitColumns([section("DAIRY", 1)], 3).flat()).toHaveLength(1);
+    expect(splitColumns([], 3)).toEqual([[], [], []]);
   });
 });

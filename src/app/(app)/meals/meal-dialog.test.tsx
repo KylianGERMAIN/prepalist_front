@@ -76,7 +76,7 @@ describe("MealDialog — unité par défaut de l’ingrédient", () => {
   async function pickIngredient(unitBefore?: string) {
     render(<MealDialog mode="create" />);
     fireEvent.click(screen.getByRole("button", { name: /Nouveau repas/ }));
-    fireEvent.click(await screen.findByRole("button", { name: /Ligne/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ajouter un ingrédient" }));
     if (unitBefore) {
       fireEvent.change(screen.getByRole("combobox", { name: "Unité" }), {
         target: { value: unitBefore },

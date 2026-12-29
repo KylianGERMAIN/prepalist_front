@@ -57,6 +57,24 @@ export function dayName(startDate: string, dayIndex: number): string {
   return dayOf(DAY_NAMES, startDate, dayIndex);
 }
 
+export type Moment = { dayIndex: number; slot: PlanSlot["slot"] };
+
+/** Prochain repas : midi jusqu'à 14 h, soir jusqu'à 22 h, puis le lendemain midi. */
+export function upcomingMoment(todayIndex: number | null, hour: number, dayCount: number): Moment | null {
+  if (todayIndex === null) return null;
+  if (hour >= 22 && todayIndex + 1 < dayCount) return { dayIndex: todayIndex + 1, slot: "LUNCH" };
+  return { dayIndex: todayIndex, slot: hour < 14 ? "LUNCH" : "DINNER" };
+}
+
+/** « Ce soir », « Demain midi », sinon « Vendredi soir ». */
+export function whenLabel(startDate: string, { dayIndex, slot }: Moment, todayIndex: number | null): string {
+  const moment = slot === "LUNCH" ? "midi" : "soir";
+  if (dayIndex === todayIndex) return `Ce ${moment}`;
+  if (todayIndex !== null && dayIndex === todayIndex + 1) return `Demain ${moment}`;
+  const day = dayName(startDate, dayIndex);
+  return `${day[0].toUpperCase()}${day.slice(1)} ${moment}`;
+}
+
 export function dayIndexOf(
   startDate: string,
   today: string,

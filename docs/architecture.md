@@ -29,16 +29,15 @@ Le schéma de données et les flux métier sont documentés côté API :
 | État | Où | Source |
 | --- | --- | --- |
 | Données métier (plan, repas, liste) | Props passées par le Server Component | `PlannerPage`, `ShoppingListPage` |
-| Retour immédiat d'une mutation | `useOptimistic` dans le Client Component, pendant la transition | `PlanGrid` (`plan-grid.tsx`), `MealsTable` (`meals-table.tsx`), `ShoppingListView` (`shopping-list-view.tsx`) |
-| UI éphémère (sélection, édition en cours) | `useState` | `ShoppingListView`, états `selecting` et `selected` |
+| Retour immédiat d'une mutation | `useOptimistic` dans le Client Component, pendant la transition | `PlanGrid` (`plan-grid.tsx`), `MealsList` (`meals-table.tsx`), `ShoppingListView` (`shopping-list-view.tsx`) |
+| UI éphémère (sélection, édition en cours) | `useState` | `PlanGrid`, états `selectedId` et `moving` ; `ShoppingListView`, état `editing` |
 | Filtres et pagination des repas | URL (`searchParams`) | `MealsPage` |
 | Préférence d'appareil « aussi le repas suivant » | `localStorage`, clé `prepalist:also-next` | `readAlsoNext` / `writeAlsoNext` (`src/app/(app)/planner-utils.ts`) |
-| Mode magasin | `sessionStorage`, clé `prepalist:store-mode`, lu via `useSyncExternalStore` | `readStoreMode` / `writeStoreMode` / `subscribeStoreMode` (`src/app/(app)/shopping-list/shopping-list-utils.ts`) |
 | Session | Cookies httpOnly `pl_access` / `pl_refresh` | `ACCESS_COOKIE`, `REFRESH_COOKIE` (`src/lib/cookies.ts`) |
 
 Après une mutation réussie, `revalidatePath` fait relire la page serveur ; les nouvelles props remplacent l'état optimiste à la fin de la transition. En cas d'échec, l'action ne revalide pas et l'état optimiste retombe sur les props inchangées.
 
-Les accès au stockage sont dans un `try/catch`, car le stockage peut lever en navigation privée : `readAlsoNext`, `writeAlsoNext`, `readStoreMode`, `writeStoreMode`.
+Les accès au stockage sont dans un `try/catch`, car le stockage peut lever en navigation privée : `readAlsoNext`, `writeAlsoNext`.
 
 ### Live refresh
 

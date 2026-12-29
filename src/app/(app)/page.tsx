@@ -1,8 +1,8 @@
 import { serverApi } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
 import { PlanGrid } from "./plan-grid";
-import { todayInAppTimeZone } from "./planner-today";
-import { dayIndexOf } from "./planner-utils";
+import { hourInAppTimeZone, todayInAppTimeZone } from "./planner-today";
+import { dayIndexOf, upcomingMoment } from "./planner-utils";
 
 export default async function PlannerPage() {
   const api = await serverApi();
@@ -22,6 +22,11 @@ export default async function PlannerPage() {
   );
 
   return (
-    <PlanGrid plan={plan} todayIndex={todayIndex} canCreateMeals={user?.role === "ADMIN"} />
+    <PlanGrid
+      plan={plan}
+      todayIndex={todayIndex}
+      upcoming={upcomingMoment(todayIndex, hourInAppTimeZone(), plan.dayCount)}
+      canCreateMeals={user?.role === "ADMIN"}
+    />
   );
 }

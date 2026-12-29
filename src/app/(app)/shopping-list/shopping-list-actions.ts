@@ -71,17 +71,6 @@ export async function deleteItem(itemId: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Les ids qui ne sont pas dans la liste du compte sont ignorés par le back. */
-export async function deleteItems(itemIds: string[]): Promise<ActionResult> {
-  const api = await serverApi();
-  const { error } = await api.POST("/plan/shopping-list/items/delete", {
-    body: { itemIds },
-  });
-  if (error) return { ok: false, error: errorText(error) };
-  revalidatePath("/shopping-list");
-  return { ok: true };
-}
-
 export async function clearList(): Promise<ActionResult> {
   const api = await serverApi();
   const { error } = await api.DELETE("/plan/shopping-list/items", {

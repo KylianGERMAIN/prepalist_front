@@ -1,54 +1,56 @@
 "use client";
 
-import { useOptimistic, useRef, useState, useTransition } from "react";
+import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
   MouseSensor,
-  TouchSensor,
   useSensor,
   useSensors,
   type Announcements,
   type DragEndEvent,
 } from "@dnd-kit/core";
-import { Moon, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { MealSummary, Plan, PlanSlot } from "@/lib/models";
 import { ClearPlanButton, GeneratePlanButton } from "./plan-actions";
-import { SlotCell, type NextSlotInfo } from "./slot-cell";
+import type { NextSlotInfo } from "./assign-dialog";
+import { SlotCell } from "./slot-cell";
+import { SlotPanel } from "./slot-panel";
 import { DndSlot, slotKeyboardCoordinates } from "./planner-dnd";
-import { DayStrip, useIsMobile, useVisibleDay } from "./day-strip";
 import { assignSlot, moveSlot, setSlotAway, suggestMeal } from "./planner-actions";
-import { dayLabel, dayName, nextSlotOf, slotsReducer } from "./planner-utils";
-
-// Inatteignable en pratique : le back crée toujours les deux créneaux d'un jour.
-// N'existe que parce que `Map.get` rend `PlanSlot | undefined`.
-function EmptySlot({ moment }: { moment: PlanSlot["slot"] }) {
-  return (
-    <div className="flex min-h-16 flex-1 items-start gap-1 rounded-md border border-dashed border-border p-2 text-xs text-muted-foreground opacity-60">
-      {moment === "LUNCH" ? (
-        <Sun className="size-3.5" />
-      ) : (
-        <Moon className="size-3.5" />
-      )}
-    </div>
-  );
-}
+import { dayLabel, dayName, nextSlotOf, slotsReducer, whenLabel, type Moment } from "./planner-utils";
 
 export function PlanGrid({
   plan,
   todayIndex,
+  upcoming = null,
   canCreateMeals = false,
 }: {
   plan: Plan;
   todayIndex: number | null;
+  /** Prochain repas, sélectionné à l'ouverture ; `null` hors du plan : premier créneau. */
+  upcoming?: Moment | null;
   canCreateMeals?: boolean;
 }) {
   const [optimisticSlots, dispatch] = useOptimistic(plan.slots, slotsReducer);
   const [, startTransition] = useTransition();
   const [suggesting, setSuggesting] = useState<string[]>([]);
+  const [selectedId, setSelectedId] = useState(
+    () => plan.slots.find((s) => s.dayIndex === upcoming?.dayIndex && s.slot === upcoming.slot)?.id,
+  );
+  const [moving, setMoving] = useState(false);
+  const panelRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!moving) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMoving(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [moving]);
 
   function handleUndo(slotId: string, meal: MealSummary, servings: number) {
     startTransition(async () => {
@@ -161,6 +163,17 @@ export function PlanGrid({
     });
   }
 
+  // Sans toast : un par appui sur « + » couvrirait l'écran.
+  function handleServings(slot: PlanSlot, servings: number) {
+    const { meal } = slot;
+    if (!meal) return;
+    startTransition(async () => {
+      dispatch({ type: "assign", slotId: slot.id, meal, servings });
+      const res = await assignSlot(slot.id, meal.id, servings);
+      if (!res.ok) toast.error(res.error);
+    });
+  }
+
   function handleMove(slotId: string, targetSlotId: string, undoable = true) {
     if (slotId === targetSlotId) return;
     const target = slotById.get(targetSlotId);
@@ -203,11 +216,8 @@ export function PlanGrid({
     onDragCancel: () => "Déplacement annulé.",
   };
 
-  // Souris et tactile séparés : un PointerSensor appliquerait au doigt le seuil de
-  // la souris. Le délai tactile évite qu'un frôlement de la poignée lance un glisser.
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: slotKeyboardCoordinates }),
   );
   const [dragging, setDragging] = useState<string | null>(null);
@@ -221,10 +231,6 @@ export function PlanGrid({
     setOverId(null);
     if (over) handleMove(String(active.id), String(over.id));
   }
-
-  const moveTargets = optimisticSlots
-    .map((s) => ({ id: s.id, label: describe(s.id), order: s.dayIndex * 2 + (s.slot === "LUNCH" ? 0 : 1) }))
-    .sort((a, b) => a.order - b.order);
 
   function nextInfo(slot: PlanSlot): NextSlotInfo | undefined {
     const next = nextSlotOf(optimisticSlots, slot);
@@ -242,33 +248,50 @@ export function PlanGrid({
     byKey.set(`${slot.dayIndex}_${slot.slot}`, slot);
   }
   const days = Array.from({ length: plan.dayCount }, (_, i) => i);
-  const daysRef = useRef<HTMLDivElement>(null);
-  const [visibleDay, showDay] = useVisibleDay(daysRef, todayIndex ?? 0);
-  const isMobile = useIsMobile();
-  const stripDays = days.map((dayIndex) => ({
-    index: dayIndex,
-    label: dayLabel(plan.startDate, dayIndex),
-    filled: optimisticSlots.filter((s) => s.dayIndex === dayIndex && (s.meal || s.away)).length,
-    isToday: dayIndex === todayIndex,
-  }));
+  const selected = (selectedId && slotById.get(selectedId)) || byKey.get("0_LUNCH");
+
+  function select(slot: PlanSlot) {
+    if (moving && selected) handleMove(selected.id, slot.id);
+    setMoving(false);
+    setSelectedId(slot.id);
+    // Sur téléphone, le panneau peut être au-dessus de l'écran quand on touche dimanche.
+    panelRef.current?.scrollIntoView({ block: "nearest" });
+  }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 sm:space-y-5">
       <div className="flex items-center justify-between">
-        <h1 className="font-heading text-2xl tracking-tight">Mon plan</h1>
+        <h1 className="font-heading text-2xl font-medium tracking-tight">Ma semaine</h1>
         <div className="flex items-center gap-1">
           <GeneratePlanButton />
           <ClearPlanButton />
         </div>
       </div>
 
-      <DayStrip days={stripDays} active={visibleDay} onSelect={showDay} />
+      {selected ? (
+        <SlotPanel
+          ref={panelRef}
+          slot={selected}
+          when={whenLabel(plan.startDate, selected, todayIndex)}
+          next={nextInfo(selected)}
+          canCreateMeals={canCreateMeals}
+          suggesting={suggesting.includes(selected.id)}
+          moving={moving}
+          onSuggest={() => handleSuggest(selected)}
+          onServings={(servings) => handleServings(selected, servings)}
+          onToggleMove={() => setMoving((v) => !v)}
+          onClear={() => {
+            setMoving(false);
+            handleClear(selected);
+          }}
+          onAssign={handleAssign}
+          onAway={handleAway}
+        />
+      ) : null}
 
       <DndContext
         id="plan-grid"
         sensors={sensors}
-        // Sur mobile, glisser change de jour : l'autoscroll ferait sauter d'un jour à l'autre.
-        autoScroll={!isMobile}
         accessibility={{
           announcements,
           screenReaderInstructions: {
@@ -284,81 +307,50 @@ export function PlanGrid({
         }}
         onDragEnd={onDragEnd}
       >
-        <div
-          ref={daysRef}
-          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:gap-3 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-7"
-        >
-          {days.map((dayIndex) => {
-            const isToday = dayIndex === todayIndex;
-            const lunch = byKey.get(`${dayIndex}_LUNCH`);
-            const dinner = byKey.get(`${dayIndex}_DINNER`);
-            return (
-              <div
-                key={dayIndex}
-                id={`day-${dayIndex}`}
-                data-day={dayIndex}
-                role={isMobile ? "tabpanel" : undefined}
-                aria-labelledby={isMobile ? `day-tab-${dayIndex}` : undefined}
-                // Jours hors écran sortis du focus : Tab depuis le bandeau entre dans le jour choisi.
-                inert={isMobile && dayIndex !== visibleDay}
+        <div className="grid gap-1.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-4 lg:grid-cols-7">
+          {days.map((dayIndex) => (
+            <section
+              key={dayIndex}
+              aria-label={dayName(plan.startDate, dayIndex)}
+              className="grid grid-cols-[2.75rem_minmax(0,1fr)] items-center sm:flex sm:flex-col sm:items-stretch sm:gap-2"
+            >
+              <h3
+                aria-current={dayIndex === todayIndex ? "date" : undefined}
                 className={cn(
-                  "flex h-full w-full shrink-0 snap-start flex-col gap-2 rounded-lg border border-transparent p-1.5 sm:w-auto",
-                  isToday && "border-primary/20 bg-primary/5",
+                  "text-[0.9375rem] font-medium",
+                  dayIndex === todayIndex ? "font-semibold text-accent" : "text-muted-foreground",
                 )}
               >
-                <div
-                  className={cn(
-                    "text-center font-heading text-sm",
-                    isToday ? "font-medium text-primary" : "text-foreground",
-                  )}
-                >
-                  {dayLabel(plan.startDate, dayIndex)}
-                </div>
-                <div className="flex flex-1 flex-col gap-2">
-                  {lunch ? (
-                    <DndSlot id={lunch.id} movable={!!lunch.meal || lunch.away} label={describe(lunch.id)}>
+                {dayLabel(plan.startDate, dayIndex)}
+              </h3>
+              <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-1 sm:flex-col sm:gap-2">
+                {(["LUNCH", "DINNER"] as const).map((moment) => {
+                  const slot = byKey.get(`${dayIndex}_${moment}`);
+                  if (!slot) return null;
+                  return (
+                    <DndSlot
+                      key={slot.id}
+                      id={slot.id}
+                      movable={!!slot.meal || slot.away}
+                      label={describe(slot.id)}
+                    >
                       <SlotCell
-                        slot={lunch}
-                        next={nextInfo(lunch)}
-                        canCreateMeals={canCreateMeals}
-                        moveTargets={moveTargets}
-                        onAssign={handleAssign}
-                        onAway={handleAway}
-                        onSuggest={handleSuggest}
-                        suggesting={suggesting.includes(lunch.id)}
-                        onMove={handleMove}
-                        onClear={handleClear}
+                        slot={slot}
+                        label={slotLabel(slot)}
+                        selected={slot.id === selected?.id}
+                        moving={moving}
+                        onSelect={() => select(slot)}
                       />
                     </DndSlot>
-                  ) : (
-                    <EmptySlot moment="LUNCH" />
-                  )}
-                  {dinner ? (
-                    <DndSlot id={dinner.id} movable={!!dinner.meal || dinner.away} label={describe(dinner.id)}>
-                      <SlotCell
-                        slot={dinner}
-                        next={nextInfo(dinner)}
-                        canCreateMeals={canCreateMeals}
-                        moveTargets={moveTargets}
-                        onAssign={handleAssign}
-                        onAway={handleAway}
-                        onSuggest={handleSuggest}
-                        suggesting={suggesting.includes(dinner.id)}
-                        onMove={handleMove}
-                        onClear={handleClear}
-                      />
-                    </DndSlot>
-                  ) : (
-                    <EmptySlot moment="DINNER" />
-                  )}
-                </div>
+                  );
+                })}
               </div>
-            );
-          })}
+            </section>
+          ))}
         </div>
         <DragOverlay dropAnimation={null}>
           {draggedSlot ? (
-            <div className="rounded-md border border-l-4 border-border border-l-accent bg-card p-2 text-sm shadow-lg motion-safe:scale-[1.02]">
+            <div className="rounded-xl border bg-card p-3 text-sm shadow-lg motion-safe:scale-[1.02]">
               <p className="font-medium">{draggedSlot.meal?.name ?? (draggedSlot.away ? "Dehors" : "")}</p>
               {overContent ? (
                 <p className="text-xs text-muted-foreground">⇄ Échanger avec {overContent}</p>

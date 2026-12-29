@@ -4,10 +4,11 @@ import { getCurrentUser } from "@/lib/auth";
 import { serverApi } from "@/lib/api";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { MealsFilters } from "./meals-filters";
-import { MealsTable } from "./meals-table";
+import { MealsList } from "./meals-table";
 import { MealDialog } from "./meal-dialog";
 
-const LIMIT = 20;
+// Divisible par 2 et 3 : la dernière ligne de cartes est pleine.
+const LIMIT = 24;
 
 type SearchParams = { page?: string; name?: string; tag?: string; incomplete?: string };
 
@@ -53,26 +54,23 @@ export default async function MealsPage({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-heading text-2xl font-medium tracking-tight">Mes repas</h1>
+        <h1 className="font-heading text-2xl font-medium tracking-tight">
+          Repas <span className="tnum ml-1 text-base font-normal text-muted-foreground">{data?.total ?? 0}</span>
+        </h1>
         {isAdmin && <MealDialog mode="create" />}
       </div>
 
-      {/* Remonté à chaque changement d'URL : son état local copie les filtres, qu'un
-          badge de tag ou l'historique peuvent changer sans passer par lui. */}
-      <MealsFilters
-        key={`${sp.name ?? ""}|${sp.tag ?? ""}|${sp.incomplete ?? ""}`}
-        tags={await tagsPromise}
-      />
-      <MealsTable meals={meals} isAdmin={isAdmin} />
+      <MealsFilters tags={await tagsPromise} />
+      <MealsList meals={meals} isAdmin={isAdmin} />
 
       {totalPages > 1 ? (
         <div className="flex items-center justify-center gap-4">
           {page > 1 ? (
-            <Link href={pageHref(sp, page - 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Link href={pageHref(sp, page - 1)} className={buttonVariants({ variant: "outline", size: "lg" })}>
               Précédent
             </Link>
           ) : (
-            <Button variant="outline" size="sm" disabled>
+            <Button variant="outline" size="lg" disabled>
               Précédent
             </Button>
           )}
@@ -80,11 +78,11 @@ export default async function MealsPage({
             Page {page} / {totalPages}
           </span>
           {page < totalPages ? (
-            <Link href={pageHref(sp, page + 1)} className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Link href={pageHref(sp, page + 1)} className={buttonVariants({ variant: "outline", size: "lg" })}>
               Suivant
             </Link>
           ) : (
-            <Button variant="outline" size="sm" disabled>
+            <Button variant="outline" size="lg" disabled>
               Suivant
             </Button>
           )}
