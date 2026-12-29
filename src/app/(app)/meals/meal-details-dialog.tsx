@@ -18,10 +18,9 @@ import { MealStatusBadge } from "@/components/meal-status-badge";
 import { formatUnit } from "@/lib/units";
 import type { Meal } from "@/lib/models";
 import { formatQuantity } from "@/lib/quantity";
-import { copyMeal, getMeal, submitMeal } from "./actions";
+import { copyMeal, getMeal, submitMeal, withdrawMeal } from "./actions";
 import { cookHref } from "./cook-href";
 
-/** Fiche en lecture, ouverte à tous les comptes. */
 export function MealDetailsDialog({
   mealId,
   servings,
@@ -66,15 +65,15 @@ export function MealDetailsDialog({
     });
   }
 
-  function submit(withdraw: boolean) {
+  function moderate(action: typeof submitMeal, success: string) {
     startTransition(async () => {
-      const res = await submitMeal(mealId, withdraw);
+      const res = await action(mealId);
       if (!res.ok) {
         toast.error(res.error);
         return;
       }
       setMeal(res.meal);
-      toast.success(withdraw ? "Proposition retirée" : "Proposée : un admin va la relire");
+      toast.success(success);
     });
   }
 
@@ -130,6 +129,11 @@ export function MealDetailsDialog({
                 <p className="whitespace-pre-line text-muted-foreground">{meal.description}</p>
               </section>
             ) : null}
+            {meal.status === "PRIVATE" ? (
+              <p className="text-sm text-muted-foreground">
+                Une fois acceptée, une recette proposée est visible de tous et tu ne peux plus la modifier.
+              </p>
+            ) : null}
             <DialogFooter>
               {copied ? (
                 <Link
@@ -144,14 +148,19 @@ export function MealDetailsDialog({
                   {pending ? "Copie…" : "Adapter chez moi"}
                 </Button>
               ) : meal.status === "PENDING" ? (
-                <Button size="xl" variant="outline" onClick={() => submit(true)} disabled={pending}>
+                <Button size="xl" variant="outline" onClick={() => moderate(withdrawMeal, "Proposition retirée")} disabled={pending}>
                   Retirer
                 </Button>
-              ) : meal.userId !== null ? (
-                <Button size="xl" variant="outline" onClick={() => submit(false)} disabled={pending}>
+              ) : (
+                <Button
+                  size="xl"
+                  variant="outline"
+                  onClick={() => moderate(submitMeal, "Proposée : un admin va la relire")}
+                  disabled={pending}
+                >
                   Proposer à tous
                 </Button>
-              ) : null}
+              )}
               <Link href={cookHref(meal.id, servings)} className={buttonVariants({ size: "xl" })}>
                 Cuisiner
               </Link>

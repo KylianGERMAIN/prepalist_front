@@ -104,6 +104,17 @@ describe("MealsList", () => {
     expect(screen.getByText("Publiée")).toBeInTheDocument();
   });
 
+  it("montre le motif d’un refus sur la carte", () => {
+    render(
+      <MealsList
+        meals={[meal({ userId: "u1", status: "PRIVATE", reviewNote: "Précise la cuisson." })]}
+        isAdmin={false}
+      />,
+    );
+    expect(screen.getByText("Refusée")).toBeInTheDocument();
+    expect(screen.getByText("Précise la cuisson.")).toBeInTheDocument();
+  });
+
   it("signale un repas sans ingrédient, et lui seul", () => {
     render(
       <MealsList

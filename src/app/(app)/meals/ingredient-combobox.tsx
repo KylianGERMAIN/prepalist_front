@@ -23,12 +23,14 @@ export function IngredientCombobox({
   label,
   defaultUnit,
   canCreate = true,
+  size,
   onSelect,
 }: {
   value?: string;
   label?: string;
   defaultUnit?: Unit;
   canCreate?: boolean;
+  size?: "xl";
   onSelect: (ingredient: Ingredient) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -75,7 +77,7 @@ export function IngredientCombobox({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <Button type="button" variant="outline" role="combobox" className="w-full justify-between font-normal">
+          <Button type="button" variant="outline" size={size} role="combobox" className="w-full justify-between font-normal">
             <span className={cn(!label && "text-muted-foreground")}>{label ?? "Ingrédient"}</span>
             <ChevronsUpDown className="ml-2 size-4 opacity-50" />
           </Button>

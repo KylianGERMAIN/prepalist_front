@@ -53,19 +53,26 @@ export async function deleteMeal(id: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Propose sa recette au catalogue ; `withdraw` la reprend. Le compteur de l'admin est dans le layout. */
-export async function submitMeal(
-  id: string,
-  withdraw = false,
-): Promise<{ ok: true; meal: Meal } | { ok: false; error: string }> {
-  const api = await serverApi();
-  const params = { path: { id } };
-  const { data, error } = withdraw
-    ? await api.POST("/meals/{id}/withdraw", { params })
-    : await api.POST("/meals/{id}/submit", { params });
+type MealResult = { ok: true; meal: Meal } | { ok: false; error: string };
+
+// Le compteur « À valider » de l'admin vit dans le layout.
+function moderated(data: Meal | undefined, error: unknown): MealResult {
   if (error || !data) return { ok: false, error: errorText(error) };
   revalidatePath("/", "layout");
   return { ok: true, meal: data };
+}
+
+/** Propose sa recette au catalogue. */
+export async function submitMeal(id: string): Promise<MealResult> {
+  const api = await serverApi();
+  const { data, error } = await api.POST("/meals/{id}/submit", { params: { path: { id } } });
+  return moderated(data, error);
+}
+
+export async function withdrawMeal(id: string): Promise<MealResult> {
+  const api = await serverApi();
+  const { data, error } = await api.POST("/meals/{id}/withdraw", { params: { path: { id } } });
+  return moderated(data, error);
 }
 
 export async function setMealState(

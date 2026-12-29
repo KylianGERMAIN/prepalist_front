@@ -6,10 +6,10 @@ import { type ActionResult, errorText } from "@/lib/action-result";
 import type { Aisle } from "@/lib/aisles";
 
 // Le compteur du menu vit dans le layout : il se relit avec la page.
+// Relu aussi en cas d'échec : une recette retirée entre-temps doit quitter l'écran.
 function settle(error: unknown): ActionResult {
-  if (error) return { ok: false, error: errorText(error) };
   revalidatePath("/", "layout");
-  return { ok: true };
+  return error ? { ok: false, error: errorText(error) } : { ok: true };
 }
 
 /** `submittedAt` lu à l'écran : l'API refuse si l'auteur a changé la recette depuis. */

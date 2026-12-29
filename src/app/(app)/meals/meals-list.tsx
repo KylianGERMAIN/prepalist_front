@@ -94,11 +94,12 @@ function MealCard({
             >
               <span className="leading-tight font-medium wrap-break-word">{meal.name}</span>
               {details ? <span className="text-sm text-muted-foreground">{details}</span> : null}
-              {isOwn || mine || meal.ingredientCount === 0 ? (
-                <span className="mt-1 flex flex-wrap gap-1.5">
-                  <MealStatusBadge meal={meal} mine={mine} />
-                  {meal.ingredientCount === 0 ? <IncompleteBadge /> : null}
-                </span>
+              <span className="mt-1 flex flex-wrap gap-1.5 empty:hidden">
+                <MealStatusBadge meal={meal} mine={mine} />
+                {meal.ingredientCount === 0 ? <IncompleteBadge /> : null}
+              </span>
+              {meal.reviewNote ? (
+                <span className="mt-1 line-clamp-2 text-sm wrap-break-word text-muted-foreground">{meal.reviewNote}</span>
               ) : null}
             </button>
           }

@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Meal } from "@/lib/models";
 import { MealDetailsDialog } from "./meal-details-dialog";
 
-vi.mock("./actions", () => ({ getMeal: vi.fn(), copyMeal: vi.fn(), submitMeal: vi.fn() }));
+vi.mock("./actions", () => ({ getMeal: vi.fn(), copyMeal: vi.fn(), submitMeal: vi.fn(), withdrawMeal: vi.fn() }));
 
 import { copyMeal, getMeal, submitMeal } from "./actions";
 
@@ -71,7 +71,7 @@ describe("MealDetailsDialog", () => {
 
     await user.click(screen.getByRole("button", { name: "Proposer à tous" }));
 
-    expect(submitMeal).toHaveBeenCalledExactlyOnceWith("m1", false);
+    expect(submitMeal).toHaveBeenCalledExactlyOnceWith("m1");
     expect(await screen.findByText("En attente")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retirer" })).toBeInTheDocument();
   });

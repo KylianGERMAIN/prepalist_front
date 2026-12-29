@@ -24,6 +24,19 @@ function PendingCount({ count }: { count: Promise<number> }) {
   );
 }
 
+function NavLabel({ href, label, pendingCount }: NavProps & { href: string; label: string }) {
+  return (
+    <span>
+      {label}
+      {href === REVIEW.href && pendingCount ? (
+        <Suspense>
+          <PendingCount count={pendingCount} />
+        </Suspense>
+      ) : null}
+    </span>
+  );
+}
+
 // Égalité stricte sur "/" : en préfixe il matcherait toutes les routes.
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -46,14 +59,7 @@ export function NavLinks({ pendingCount }: NavProps) {
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <span>
-              {label}
-              {href === REVIEW.href && pendingCount ? (
-                <Suspense>
-                  <PendingCount count={pendingCount} />
-                </Suspense>
-              ) : null}
-            </span>
+            <NavLabel href={href} label={label} pendingCount={pendingCount} />
           </Link>
         );
       })}
@@ -79,14 +85,7 @@ export function BottomNav({ pendingCount }: NavProps) {
             )}
           >
             <Icon className="size-5" />
-            <span>
-              {label}
-              {href === REVIEW.href && pendingCount ? (
-                <Suspense>
-                  <PendingCount count={pendingCount} />
-                </Suspense>
-              ) : null}
-            </span>
+            <NavLabel href={href} label={label} pendingCount={pendingCount} />
           </Link>
         );
       })}

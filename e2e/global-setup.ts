@@ -9,7 +9,7 @@ export default async function globalSetup() {
   const run = Date.now().toString(36);
   const admin = { email: `e2e-admin-${run}@example.com`, password: "e2e-password" };
   await call("/auth/register", admin);
-  // Seul l'admin crée des repas, et ADMIN_EMAILS n'agit qu'au démarrage de l'API.
+  // Seul l'admin publie au catalogue, et ADMIN_EMAILS n'agit qu'au démarrage de l'API.
   execFileSync("psql", ["-v", "ON_ERROR_STOP=1", "-v", `email=${admin.email}`], {
     input: "UPDATE users SET role = 'ADMIN' WHERE email = :'email';",
   });
@@ -28,5 +28,5 @@ export default async function globalSetup() {
     accessToken,
   );
 
-  Object.assign(process.env, { E2E_MEAL: mealName, E2E_INGREDIENT: ingredientName });
+  Object.assign(process.env, { E2E_MEAL: mealName, E2E_INGREDIENT: ingredientName, E2E_ADMIN_TOKEN: accessToken });
 }

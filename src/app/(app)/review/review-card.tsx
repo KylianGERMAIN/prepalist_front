@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { AisleSelect } from "@/components/aisle-select";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -85,7 +86,12 @@ export function ReviewCard({ meal }: { meal: PendingMeal }) {
       {rejecting ? (
         <form
           className="space-y-2"
-          action={(data) => run(() => rejectMeal(meal.id, submittedAt, String(data.get("note"))), "Recette refusée")}
+          // Pas `action` : React y vide les champs même quand l'envoi échoue.
+          onSubmit={(e) => {
+            e.preventDefault();
+            const note = String(new FormData(e.currentTarget).get("note"));
+            run(() => rejectMeal(meal.id, submittedAt, note), "Recette refusée");
+          }}
         >
           <Label htmlFor={`note-${meal.id}`}>Motif, lu par l’auteur</Label>
           <Textarea id={`note-${meal.id}`} name="note" required maxLength={500} autoFocus />
@@ -133,6 +139,7 @@ export function ReviewCard({ meal }: { meal: PendingMeal }) {
 
 function UnknownIngredient({ ingredient }: { ingredient: Ingredient }) {
   const [pending, run] = useAction();
+  const [target, setTarget] = useState<Ingredient | null>(null);
 
   return (
     <div className="space-y-3 rounded-lg bg-muted p-3">
@@ -168,11 +175,34 @@ function UnknownIngredient({ ingredient }: { ingredient: Ingredient }) {
           Ajouter
         </Button>
       </form>
-      <IngredientCombobox
-        label="Remplacer par…"
-        canCreate={false}
-        onSelect={({ id }) => run(() => replaceIngredient(ingredient.id, id), "Ingrédient remplacé")}
-      />
+      <div className="flex gap-2">
+        <div className="min-w-0 flex-1">
+          <IngredientCombobox
+            value={target?.id}
+            label={target?.name ?? "Remplacer par…"}
+            canCreate={false}
+            size="xl"
+            onSelect={setTarget}
+          />
+        </div>
+        {target ? (
+          <ConfirmDialog
+            title={`Remplacer « ${ingredient.name} » par « ${target.name} » ?`}
+            description="Le remplacement vaut pour toutes les recettes de l’auteur, sans retour possible."
+            confirmLabel="Remplacer"
+            onConfirm={async () => {
+              const res = await replaceIngredient(ingredient.id, target.id);
+              if (res.ok) toast.success("Ingrédient remplacé");
+              else toast.error(res.error);
+            }}
+            trigger={
+              <Button size="xl" disabled={pending}>
+                Remplacer
+              </Button>
+            }
+          />
+        ) : null}
+      </div>
     </div>
   );
 }

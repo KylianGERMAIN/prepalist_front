@@ -84,7 +84,7 @@ export function MealDialog({
 }: {
   mode: "create" | "edit";
   mealId?: string;
-  /** Déjà chargée : une recette en attente n'est pas lisible par `getMeal` hors de son auteur. */
+  /** Déjà chargée : `getMeal` ne rend pas à l'admin la recette en attente d'un autre. */
   meal?: Meal;
   /** À la création, l'admin publie au catalogue sauf s'il garde la recette pour lui. */
   isAdmin?: boolean;
@@ -153,7 +153,9 @@ export function MealDialog({
     };
 
     const res =
-      mode === "edit" && mealId ? await updateMeal(mealId, payload) : await createMeal(isPrivate ? { ...payload, isPrivate } : payload);
+      mode === "edit" && mealId
+        ? await updateMeal(mealId, meal?.submittedAt ? { ...payload, submittedAt: meal.submittedAt } : payload)
+        : await createMeal(isPrivate ? { ...payload, isPrivate } : payload);
 
     if (res.ok) {
       toast.success(mode === "edit" ? "Repas mis à jour" : "Repas créé");

@@ -9,8 +9,8 @@ import { BottomNav, NavLinks } from "./nav-links";
 
 async function countPending(): Promise<number> {
   const api = await serverApi();
-  const { data } = await api.GET("/meals/pending", {});
-  return data?.length ?? 0;
+  const { data } = await api.GET("/meals/pending/count", {});
+  return data?.count ?? 0;
 }
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {

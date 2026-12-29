@@ -7,6 +7,8 @@ et le projet respecte le [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+**Requiert l'API qui apporte le sas à recettes, à déployer avant.**
+
 ### Ajouté
 
 - **Mes recettes** : chacun crée, modifie et supprime ses propres recettes, visibles de son compte seul, et les retrouve avec le filtre « Mes recettes ». « Adapter chez moi » copie une recette du catalogue.
