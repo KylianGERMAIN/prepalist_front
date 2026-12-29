@@ -5,6 +5,40 @@ Toutes les évolutions notables du front PrepaList sont documentées ici.
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/),
 et le projet respecte le [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [Unreleased]
+
+## [0.7.0] - 2026-12-29
+
+**Requiert l'API 0.7.0, à déployer avant.**
+
+### Ajouté
+
+- **Page d'accueil** : un visiteur non connecté découvre PrepaList sur `/`, avec « Créer un compte » et « Se connecter ». Connecté, `/` reste le planning.
+- **App installable** : icône sur l'écran d'accueil et ouverture en plein écran.
+- **« Autre idée »** : sur chaque créneau, un bouton tire un autre repas, avec « Annuler ».
+- **Choix d'un repas** : filtre par tag, et 50 repas proposés au lieu de 20.
+- **Mode cuisine** : depuis un créneau ou une fiche, quantités calculées pour tes portions, étapes à cocher, écran qui reste allumé et note à la fin.
+
+### Modifié
+
+- **Planning** : le prochain repas s'affiche en grand avec ses actions (cuisiner, choisir, autre idée, portions, déplacer, retirer), et la semaine entière tient sous lui, sur téléphone aussi. Toucher un créneau le sélectionne. Une semaine passée garde « Ce midi » et « Ce soir » : seul « Vider » la redate.
+- **Repas** : cartes à la place du tableau, recherche pendant la frappe et filtre par tag en un clic. Note, modification et suppression sont dans « ••• ».
+- **Courses** : rayons en cartes, sur trois colonnes au bureau et deux articles par ligne sur téléphone. Cocher ne déplace plus rien, un rayon terminé se replie. Quantité, options et suppression sont dans « ••• », avec la mention « Ajouté à la main ». L'écran du téléphone reste allumé tant qu'il reste des articles.
+- **Liste de courses** : un article vendu entier s'affiche à la quantité à acheter (« 1 rouleau », « 0,25 utilisé » dans ses options), partage compris.
+- **Modales** : panneau ancré en bas sur téléphone, bouton principal toujours visible. Entrée valide directement, suppressions comprises.
+- **Boutons et champs** : plus grands, au doigt comme à la souris pour les actions principales.
+
+### Corrigé
+
+- **Modales** : elles défilent au lieu de sortir de l'écran, et leur contenu ne les élargit plus (« Modifier le repas » était coupé sur téléphone).
+- **Repas** : sur téléphone, note, tags et actions tiennent dans l'écran, sans défilement horizontal.
+- **Petits écrans (320 px)** : l'en-tête et la liste de courses ne débordent plus.
+- **Notifications** : elles ne couvrent plus la barre de navigation du bas.
+
+### Retiré
+
+- **Mode magasin** et sélection multiple des courses : la nouvelle liste les remplace.
+
 ## [0.6.1] - 2026-12-09
 
 ### Modifié

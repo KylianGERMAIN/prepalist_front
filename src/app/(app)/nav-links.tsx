@@ -44,7 +44,7 @@ export function NavLinks() {
 export function BottomNav() {
   const pathname = usePathname();
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t border-sidebar-border bg-sidebar md:hidden store:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-3 border-t border-sidebar-border bg-sidebar md:hidden">
       {LINKS.map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);
         return (
@@ -54,7 +54,7 @@ export function BottomNav() {
             className={cn(
               "flex flex-col items-center gap-0.5 py-2 text-xs transition-colors",
               active
-                ? "bg-accent/15 font-medium text-accent-foreground"
+                ? "bg-accent/15 font-medium text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

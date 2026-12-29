@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { Eraser, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -21,17 +20,16 @@ export function GeneratePlanButton() {
   return (
     <Button
       variant="outline"
-      size="sm"
+      size="xl"
       disabled={pending}
       onClick={() =>
         startTransition(async () => {
           const res = await generatePlan();
           if (!res.ok) toast.error(res.error);
-          else toast.success("Plan généré");
+          else toast.success("Semaine générée");
         })
       }
     >
-      <Sparkles className="mr-2 size-4" />
       {pending ? "Génération…" : "Générer"}
     </Button>
   );
@@ -39,6 +37,7 @@ export function GeneratePlanButton() {
 
 export function ClearPlanButton() {
   const [open, setOpen] = useState(false);
+  const confirmRef = useRef<HTMLButtonElement>(null);
   const [pending, startTransition] = useTransition();
 
   function confirmClear() {
@@ -46,7 +45,7 @@ export function ClearPlanButton() {
       const res = await clearPlan();
       if (res.ok) {
         setOpen(false);
-        toast.success("Plan vidé");
+        toast.success("Semaine vidée");
       } else {
         toast.error(res.error);
       }
@@ -64,31 +63,36 @@ export function ClearPlanButton() {
     >
       <DialogTrigger
         render={
-          <Button variant="ghost" size="sm">
-            <Eraser className="mr-2 size-4" />
+          <Button variant="ghost" size="xl" className="text-muted-foreground">
             Vider
           </Button>
         }
       />
-      <DialogContent className="sm:max-w-sm" showCloseButton={!pending}>
+      <DialogContent showCloseButton={!pending} initialFocus={confirmRef}>
         <DialogHeader>
-          <DialogTitle>Vider le plan ?</DialogTitle>
+          <DialogTitle>Vider la semaine ?</DialogTitle>
           <DialogDescription>
-            Tous les créneaux repassent à vide et les ingrédients déduits des
-            plats sont retirés de la liste de courses. Les items que tu as
-            ajoutés à la main sont conservés. Cette action est sans annulation.
+            Les repas et leurs ingrédients dans les courses sont retirés. Les
+            articles ajoutés à la main restent. Impossible d’annuler.
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter className="gap-2 sm:justify-between">
+        <DialogFooter>
           <DialogClose
             render={
-              <Button variant="ghost" disabled={pending}>
+              <Button size="xl" variant="ghost" disabled={pending}>
                 Annuler
               </Button>
             }
           />
           <Button
+            ref={confirmRef}
+            // Touche maintenue : elle ouvrirait la modale puis confirmerait sans laisser lire.
+            onKeyDown={(e) => {
+              if (e.repeat) e.preventDefault();
+            }}
+            size="xl"
             variant="destructive"
+            className="focus:ring-3 focus:ring-destructive/40"
             disabled={pending}
             onClick={confirmClear}
           >

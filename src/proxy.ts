@@ -8,7 +8,8 @@ import {
 } from "@/lib/cookies";
 import { API_URL } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/login", "/register"];
+const LANDING = "/welcome";
+const PUBLIC_PATHS = ["/login", "/register", LANDING];
 
 /**
  * Proxy = ex-Middleware, renommé en Next 16.
@@ -42,6 +43,10 @@ export async function proxy(req: NextRequest) {
   }
 
   if (isPublic) return NextResponse.next();
+  // Ni Server Action (POST), ni session à renouer (`refresh`) : celles-là vont sur /login.
+  if (pathname === "/" && !refresh && (req.method === "GET" || req.method === "HEAD")) {
+    return NextResponse.rewrite(new URL(LANDING, req.url));
+  }
   return NextResponse.redirect(new URL("/login", req.url));
 }
 
@@ -68,6 +73,9 @@ async function tryRefresh(refreshToken: string) {
 }
 
 export const config = {
-  // Tout sauf les Route Handlers (/api), les assets Next et le favicon.
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  // Tout sauf les Route Handlers (/api), les assets Next, les icônes et le manifeste :
+  // le navigateur demande ce dernier sans cookie et recevrait la page de connexion.
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|manifest.webmanifest|icon-192.png|icon-512.png|apple-icon).*)",
+  ],
 };

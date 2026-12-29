@@ -73,6 +73,20 @@ export async function setSlotAway(slotId: string, alsoNext: boolean): Promise<Ac
   return { ok: true };
 }
 
+/** Tire un autre repas pour le créneau et rend son nom. */
+export async function suggestMeal(
+  slotId: string,
+): Promise<{ ok: true; mealName: string } | { ok: false; error: string }> {
+  const api = await serverApi();
+  const { data, error } = await api.POST("/plan/slots/{slotId}/suggest", {
+    params: { path: { slotId } },
+  });
+  if (error || !data) return { ok: false, error: errorText(error) };
+  revalidatePath("/");
+  revalidatePath("/shopping-list");
+  return { ok: true, mealName: data.slots.find((s) => s.id === slotId)?.meal?.name ?? "" };
+}
+
 /** Cible occupée : les deux créneaux échangent leur contenu, en une transaction. */
 export async function moveSlot(slotId: string, targetSlotId: string): Promise<ActionResult> {
   const api = await serverApi();
@@ -85,10 +99,10 @@ export async function moveSlot(slotId: string, targetSlotId: string): Promise<Ac
   return { ok: true };
 }
 
-export async function searchMeals(name: string): Promise<MealSummary[]> {
+export async function searchMeals(name: string, tag?: string): Promise<MealSummary[]> {
   const api = await serverApi();
   const { data } = await api.GET("/meals", {
-    params: { query: name ? { name, limit: 20 } : { limit: 20 } },
+    params: { query: { limit: 50, ...(name ? { name } : {}), ...(tag ? { tag } : {}) } },
   });
   return data?.items ?? [];
 }

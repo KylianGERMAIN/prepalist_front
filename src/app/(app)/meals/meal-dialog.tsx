@@ -1,11 +1,11 @@
 "use client";
 
-import { useRef, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { z } from "zod";
 import { toast } from "sonner";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -85,6 +85,7 @@ export function MealDialog({
   trigger?: ReactElement;
 }) {
   const [open, setOpen] = useState(false);
+  const submitRef = useRef<HTMLButtonElement>(null);
   const [loading, setLoading] = useState(false);
   const [tagSuggestions, setTagSuggestions] = useState<TagCount[]>([]);
   const {
@@ -152,19 +153,23 @@ export function MealDialog({
     }
   }
 
+  // Le chargement laisse le focus sur la croix, où Entrée fermerait sans enregistrer.
+  useEffect(() => {
+    if (open && !loading && mode === "edit") submitRef.current?.focus({ preventScroll: true });
+  }, [open, loading, mode]);
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger
         render={
           trigger ?? (
-            <Button>
-              <Plus className="mr-2 size-4" />
+            <Button size="xl">
               Nouveau repas
             </Button>
           )
         }
       />
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{mode === "edit" ? "Modifier le repas" : "Nouveau repas"}</DialogTitle>
         </DialogHeader>
@@ -200,7 +205,7 @@ export function MealDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="meal-description">Description</Label>
+              <Label htmlFor="meal-description">Préparation</Label>
               <Textarea
                 id="meal-description"
                 placeholder="Procédé, cuisson, astuces…"
@@ -221,17 +226,16 @@ export function MealDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
+                  size="xl"
                   onClick={() => lines.append(NEW_LINE())}
                 >
-                  <Plus className="mr-2 size-4" />
-                  Ligne
+                  Ajouter un ingrédient
                 </Button>
               </div>
 
               {lines.fields.map((row, index) => (
-                <div key={row.id} className="flex items-start gap-2">
-                  <div className="flex-1">
+                <div key={row.id} className="flex flex-wrap items-start gap-2 sm:flex-nowrap">
+                  <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                     <IngredientCombobox
                       // eslint-disable-next-line react-hooks/incompatible-library -- React Compiler n'est pas activé sur ce projet
                       value={watch(`ingredients.${index}.ingredientId`)}
@@ -264,7 +268,7 @@ export function MealDialog({
                     />
                     <FieldError message={errors.ingredients?.[index]?.quantity?.message} />
                   </div>
-                  <div className="w-24">
+                  <div className="min-w-0 flex-1 sm:w-24 sm:flex-none">
                     <UnitSelect
                       current={watch(`ingredients.${index}.unit`)}
                       {...register(`ingredients.${index}.unit`)}
@@ -274,7 +278,8 @@ export function MealDialog({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="sm"
+                    size="icon-xl"
+                    className="text-muted-foreground"
                     onClick={() => lines.remove(index)}
                     title="Retirer la ligne"
                   >
@@ -285,7 +290,7 @@ export function MealDialog({
             </div>
 
             <DialogFooter>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button size="xl" ref={submitRef} type="submit" className="focus:ring-3 focus:ring-ring/50" disabled={isSubmitting}>
                 {isSubmitting ? "Enregistrement…" : "Enregistrer"}
               </Button>
             </DialogFooter>

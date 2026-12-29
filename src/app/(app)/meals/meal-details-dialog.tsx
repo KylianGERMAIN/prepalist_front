@@ -1,25 +1,33 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, type ReactElement } from "react";
 import { Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { formatUnit } from "@/lib/units";
 import type { Meal } from "@/lib/models";
+import { formatQuantity } from "@/lib/quantity";
 import { getMeal } from "./actions";
+import { cookHref } from "./cook-href";
 
 /** Fiche en lecture, ouverte à tous les comptes. */
 export function MealDetailsDialog({
   mealId,
+  servings,
   trigger,
 }: {
   mealId: string;
+  /** Portions reprises en mode cuisine ; la fiche reste pour une portion. */
+  servings?: number;
   trigger: ReactElement;
 }) {
   const [open, setOpen] = useState(false);
@@ -46,9 +54,12 @@ export function MealDetailsDialog({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger render={trigger} />
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{meal?.id === mealId ? meal.name : "Fiche repas"}</DialogTitle>
+          {meal?.id === mealId && meal.tags.length > 0 ? (
+            <DialogDescription>{meal.tags.join(" · ")}</DialogDescription>
+          ) : null}
         </DialogHeader>
         {failed ? (
           <p className="text-sm text-destructive">Repas introuvable.</p>
@@ -58,27 +69,20 @@ export function MealDetailsDialog({
             Chargement…
           </div>
         ) : (
-          <div className="space-y-4 text-sm">
-            {meal.tags.length > 0 ? (
-              <div className="flex flex-wrap gap-1">
-                {meal.tags.map((tag) => (
-                  <Badge key={tag} variant="secondary">
-                    {tag}
-                  </Badge>
-                ))}
-              </div>
-            ) : null}
+          <div className="space-y-5">
             <section className="space-y-1.5">
-              <h3 className="font-medium">Ingrédients (pour une portion)</h3>
+              <h3 className="font-semibold">
+                Ingrédients <span className="font-normal text-muted-foreground">pour une portion</span>
+              </h3>
               {meal.ingredients.length === 0 ? (
                 <p className="text-muted-foreground">Aucun ingrédient pour l’instant.</p>
               ) : (
-                <ul className="space-y-0.5">
+                <ul className="divide-y">
                   {meal.ingredients.map((line) => (
-                    <li key={line.id} className="flex justify-between gap-4">
+                    <li key={line.id} className="flex justify-between gap-4 py-2">
                       <span>{line.ingredient.name}</span>
                       <span className="tabular-nums text-muted-foreground">
-                        {line.quantity} {formatUnit(line.quantity, line.unit)}
+                        {formatQuantity(line.quantity)} {formatUnit(line.quantity, line.unit)}
                       </span>
                     </li>
                   ))}
@@ -87,10 +91,15 @@ export function MealDetailsDialog({
             </section>
             {meal.description ? (
               <section className="space-y-1.5">
-                <h3 className="font-medium">Description</h3>
+                <h3 className="font-semibold">Préparation</h3>
                 <p className="whitespace-pre-line text-muted-foreground">{meal.description}</p>
               </section>
             ) : null}
+            <DialogFooter>
+              <Link href={cookHref(meal.id, servings)} className={buttonVariants({ size: "xl" })}>
+                Cuisiner
+              </Link>
+            </DialogFooter>
           </div>
         )}
       </DialogContent>

@@ -95,12 +95,12 @@ export function TagInput({
                   <Combobox.Chip
                     key={tag.value}
                     aria-label={tag.value}
-                    className="flex h-6 items-center gap-0.5 rounded-full bg-secondary pr-0.5 pl-2 text-xs text-secondary-foreground outline-none focus-within:ring-2 focus-within:ring-ring/50 data-highlighted:bg-muted"
+                    className="flex h-6 items-center gap-0.5 pointer-coarse:h-7 rounded-full bg-secondary pr-0.5 pl-2 text-xs text-secondary-foreground outline-none focus-within:ring-2 focus-within:ring-ring/50 data-highlighted:bg-muted"
                   >
                     {tag.value}
                     <Combobox.ChipRemove
                       aria-label={`Retirer le tag ${tag.value}`}
-                      className="rounded-full p-0.5 hover:bg-muted-foreground/20"
+                      className="rounded-full p-0.5 pointer-coarse:p-1.5 hover:bg-muted-foreground/20"
                     >
                       <X className="size-3" />
                     </Combobox.ChipRemove>
@@ -111,7 +111,7 @@ export function TagInput({
                   maxLength={TAG_MAX_LENGTH}
                   placeholder={chosen.length === 0 ? "hiver, rapide…" : ""}
                   onKeyDown={onKeyDown}
-                  className="h-6 min-w-24 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+                  className="h-6 min-w-24 flex-1 bg-transparent text-base outline-none md:text-sm placeholder:text-muted-foreground"
                 />
               </>
             )}

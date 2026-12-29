@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, type ReactElement } from "react";
 import { useForm } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { z } from "zod";
@@ -11,7 +10,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +20,7 @@ import { AisleSelect } from "@/components/aisle-select";
 import { AISLES } from "@/lib/aisles";
 import type { ShoppingListItem, UpdateShoppingItemInput } from "@/lib/models";
 import { updateIngredientAisle, updateItem } from "./shopping-list-actions";
+import { usedLabel } from "./shopping-list-utils";
 
 const schema = z.object({
   name: z.string().min(1, "Nom requis."),
@@ -31,23 +31,27 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
+/** À remonter (`key`) à chaque ouverture : le formulaire part des valeurs du montage. */
 export function EditItemDialog({
   item,
-  trigger,
+  open,
+  onOpenChange,
+  onRemove,
   canEditIngredient = false,
 }: {
   item: ShoppingListItem;
-  trigger: ReactElement;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onRemove: () => void;
   canEditIngredient?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const used = usedLabel(item);
   const ingredientId = item.source === "DERIVED" ? item.ingredientId : null;
   // Le rayon d'un article issu des plats est celui de son ingrédient : seul l'admin le corrige.
   const aisleEditable = !ingredientId || canEditIngredient;
   const {
     register,
     handleSubmit,
-    reset,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: standardSchemaResolver(schema),
@@ -58,18 +62,6 @@ export function EditItemDialog({
       aisle: item.aisle ?? "OTHER",
     },
   });
-
-  function handleOpenChange(next: boolean) {
-    setOpen(next);
-    if (next) {
-      reset({
-        name: item.name,
-        quantity: item.quantity ?? undefined,
-        unit: item.unit ?? "",
-        aisle: item.aisle ?? "OTHER",
-      });
-    }
-  }
 
   async function onSubmit(values: FormValues) {
     const patch: UpdateShoppingItemInput = {
@@ -91,24 +83,24 @@ export function EditItemDialog({
         return;
       }
       toast.success("Article mis à jour");
-      setOpen(false);
+      onOpenChange(false);
       return;
     }
     const res = await updateItem(item.id, patch);
     if (res.ok) {
       toast.success("Article mis à jour");
-      setOpen(false);
+      onOpenChange(false);
     } else {
       toast.error(res.error);
     }
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger render={trigger} />
-      <DialogContent className="sm:max-w-sm">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Modifier l&apos;article</DialogTitle>
+          {item.source === "MANUAL" ? <DialogDescription>Ajouté à la main</DialogDescription> : null}
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
@@ -134,6 +126,7 @@ export function EditItemDialog({
               <UnitSelect id="edit-item-unit" current={item.unit ?? ""} {...register("unit")} />
             </div>
           </div>
+          {used ? <p className="text-sm text-muted-foreground">{used} dans les plats prévus.</p> : null}
           {aisleEditable ? (
             <div className="space-y-2">
               <Label htmlFor="edit-item-aisle">Rayon</Label>
@@ -151,8 +144,19 @@ export function EditItemDialog({
           {errors.unit?.message ? (
             <p className="text-sm text-destructive">{errors.unit.message}</p>
           ) : null}
-          <DialogFooter>
-            <Button type="submit" disabled={isSubmitting}>
+          <DialogFooter className="sm:justify-between">
+            <Button
+              type="button"
+              size="xl"
+              variant="destructive"
+              onClick={() => {
+                onOpenChange(false);
+                onRemove();
+              }}
+            >
+              Supprimer
+            </Button>
+            <Button size="xl" type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Enregistrement…" : "Enregistrer"}
             </Button>
           </DialogFooter>

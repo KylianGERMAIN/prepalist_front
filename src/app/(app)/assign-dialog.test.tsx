@@ -2,11 +2,11 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { MealSummary, PlanSlot } from "@/lib/models";
-import { SlotCell, type NextSlotInfo } from "./slot-cell";
+import { AssignDialog, type NextSlotInfo } from "./assign-dialog";
 
-vi.mock("./meals/actions", () => ({ getMeal: vi.fn() }));
+vi.mock("./meals/actions", () => ({ getMeal: vi.fn(), listTags: vi.fn().mockResolvedValue([]) }));
 
-import { getMeal } from "./meals/actions";
+import { getMeal, listTags } from "./meals/actions";
 
 vi.mock("./planner-actions", () => ({
   assignSlot: vi.fn(),
@@ -30,32 +30,30 @@ const EMPTY_SLOT = {
 
 const NEXT: NextSlotInfo = { label: "mercredi soir", occupant: null, away: false };
 
-function renderCell(next: NextSlotInfo | null = NEXT, canCreateMeals = false) {
+function renderDialog(next: NextSlotInfo | null = NEXT, canCreateMeals = false) {
   const onAssign = vi.fn();
   render(
-    <SlotCell
+    <AssignDialog when="Ce midi"
       slot={EMPTY_SLOT}
       next={next ?? undefined}
       canCreateMeals={canCreateMeals}
       onAssign={onAssign}
       onAway={vi.fn()}
-      moveTargets={[]}
-      onMove={vi.fn()}
-      onClear={vi.fn()}
+      trigger={<button>Choisir un repas</button>}
     />,
   );
   return onAssign;
 }
 
 async function openDialogAndPick(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole("button", { name: /ajouter/i }));
+  await user.click(screen.getByRole("button", { name: "Choisir un repas" }));
   await user.click(await screen.findByRole("combobox"));
   await user.type(screen.getByPlaceholderText("Rechercher un repas…"), "carbo");
   await screen.findByRole("option", { name: "Pâtes carbo" });
   await user.keyboard("{Enter}");
 }
 
-describe("SlotCell", () => {
+describe("AssignDialog", () => {
   beforeEach(() => {
     localStorage.clear();
     vi.mocked(searchMeals).mockResolvedValue([CARBO]);
@@ -63,7 +61,7 @@ describe("SlotCell", () => {
 
   it("enregistre avec Entrée pour choisir puis Entrée pour valider", async () => {
     const user = userEvent.setup();
-    const onAssign = renderCell();
+    const onAssign = renderDialog();
     await openDialogAndPick(user);
 
     await waitFor(() =>
@@ -75,21 +73,21 @@ describe("SlotCell", () => {
     expect(onAssign).toHaveBeenCalledWith(EMPTY_SLOT, CARBO, 2, true);
   });
 
-  it("soumet avec Entrée depuis le champ Portions", async () => {
+  it("enregistre les portions choisies", async () => {
     const user = userEvent.setup();
-    const onAssign = renderCell();
+    const onAssign = renderDialog();
     await openDialogAndPick(user);
 
-    await user.tripleClick(screen.getByLabelText("Portions"));
-    await user.keyboard("3{Enter}");
+    await user.click(screen.getByRole("button", { name: "Une portion de plus" }));
+    await user.click(screen.getByRole("button", { name: "Enregistrer" }));
 
-    expect(onAssign).toHaveBeenCalledWith(EMPTY_SLOT, CARBO, 3, true);
+    expect(onAssign).toHaveBeenCalledWith(EMPTY_SLOT, CARBO, EMPTY_SLOT.servings + 1, true);
   });
 
   it("rend le focus au déclencheur quand on ferme la liste avec Échap", async () => {
     const user = userEvent.setup();
-    const onAssign = renderCell();
-    await user.click(screen.getByRole("button", { name: /ajouter/i }));
+    const onAssign = renderDialog();
+    await user.click(screen.getByRole("button", { name: "Choisir un repas" }));
     const trigger = await screen.findByRole("combobox");
     await user.click(trigger);
     await screen.findByPlaceholderText("Rechercher un repas…");
@@ -102,8 +100,8 @@ describe("SlotCell", () => {
 
   it("annonce le créneau suivant et le repas qu’il remplacerait", async () => {
     const user = userEvent.setup();
-    renderCell({ label: "mercredi soir", occupant: { id: "m2", name: "Wraps" }, away: false });
-    await user.click(screen.getByRole("button", { name: /ajouter/i }));
+    renderDialog({ label: "mercredi soir", occupant: { id: "m2", name: "Wraps" }, away: false });
+    await user.click(screen.getByRole("button", { name: "Choisir un repas" }));
 
     const option = await screen.findByRole("checkbox", { name: /Aussi mercredi soir/ });
     expect(option).toBeChecked();
@@ -112,8 +110,8 @@ describe("SlotCell", () => {
 
   it("mémorise le choix d’une ouverture à l’autre", async () => {
     const user = userEvent.setup();
-    const onAssign = renderCell();
-    await user.click(screen.getByRole("button", { name: /ajouter/i }));
+    const onAssign = renderDialog();
+    await user.click(screen.getByRole("button", { name: "Choisir un repas" }));
     await user.click(await screen.findByRole("checkbox", { name: /Aussi mercredi/ }));
     await user.keyboard("{Escape}");
 
@@ -126,7 +124,7 @@ describe("SlotCell", () => {
 
   it("désactive l’option sur le dernier créneau du plan", async () => {
     const user = userEvent.setup();
-    const onAssign = renderCell(null);
+    const onAssign = renderDialog(null);
     await openDialogAndPick(user);
 
     expect(screen.getByRole("checkbox", { name: /Dernier créneau/ })).toBeDisabled();
@@ -141,8 +139,8 @@ describe("SlotCell", () => {
       description: "Ne pas cuire la crème.",
     } as never);
     const user = userEvent.setup();
-    renderCell();
-    await user.click(screen.getByRole("button", { name: /ajouter/i }));
+    renderDialog();
+    await user.click(screen.getByRole("button", { name: "Choisir un repas" }));
     expect(screen.queryByRole("button", { name: "Voir la fiche" })).not.toBeInTheDocument();
 
     await openDialogAndPickAgain(user);
@@ -159,13 +157,13 @@ describe("SlotCell", () => {
   });
 });
 
-describe("SlotCell — création rapide", () => {
+describe("AssignDialog — création rapide", () => {
   beforeEach(() => {
     vi.mocked(searchMeals).mockResolvedValue([]);
   });
 
   async function search(user: ReturnType<typeof userEvent.setup>, text: string) {
-    await user.click(screen.getByRole("button", { name: /ajouter/i }));
+    await user.click(screen.getByRole("button", { name: "Choisir un repas" }));
     await user.click(await screen.findByRole("combobox"));
     await user.type(screen.getByPlaceholderText("Rechercher un repas…"), text);
   }
@@ -174,7 +172,7 @@ describe("SlotCell — création rapide", () => {
     const PORC = { id: "m9", name: "Porc à la crème", tags: [], ingredientCount: 0 } as unknown as MealSummary;
     vi.mocked(createQuickMeal).mockResolvedValue({ ok: true, meal: PORC });
     const user = userEvent.setup();
-    const onAssign = renderCell(NEXT, true);
+    const onAssign = renderDialog(NEXT, true);
     await search(user, "Porc à la crème");
 
     await user.click(await screen.findByRole("option", { name: "Créer « Porc à la crème »" }));
@@ -187,7 +185,7 @@ describe("SlotCell — création rapide", () => {
   it("ne propose pas la création quand le nom existe déjà", async () => {
     vi.mocked(searchMeals).mockResolvedValue([CARBO]);
     const user = userEvent.setup();
-    renderCell(NEXT, true);
+    renderDialog(NEXT, true);
     await search(user, "pâtes carbo");
 
     await screen.findByRole("option", { name: "Pâtes carbo" });
@@ -196,7 +194,7 @@ describe("SlotCell — création rapide", () => {
 
   it("ne propose pas la création à un compte non admin", async () => {
     const user = userEvent.setup();
-    renderCell(NEXT, false);
+    renderDialog(NEXT, false);
     await search(user, "Porc");
 
     expect(await screen.findByText("Aucun repas.")).toBeInTheDocument();
@@ -211,53 +209,66 @@ async function openDialogAndPickAgain(user: ReturnType<typeof userEvent.setup>) 
   await user.keyboard("{Enter}");
 }
 
-describe("SlotCell — repas à compléter", () => {
-  function renderFilled(ingredientCount: number) {
-    const slot = { ...EMPTY_SLOT, mealId: "m1", meal: { ...CARBO, ingredientCount } } as PlanSlot;
-    render(<SlotCell slot={slot} next={NEXT} onAssign={vi.fn()} onAway={vi.fn()}
-      moveTargets={[]}
-      onMove={vi.fn()} onClear={vi.fn()} />);
-  }
-
-  it("signale un repas sans ingrédient sur la carte", () => {
-    renderFilled(0);
-    expect(screen.getByRole("img", { name: "Ingrédients à compléter" })).toBeInTheDocument();
-  });
-
-  it("ne signale rien pour un repas complet", () => {
-    renderFilled(2);
-    expect(screen.queryByRole("img", { name: "Ingrédients à compléter" })).not.toBeInTheDocument();
-  });
-});
-
-describe("SlotCell — dehors", () => {
+describe("AssignDialog — dehors", () => {
   it("marque le créneau dehors depuis la modale, et le reporte si l'option est cochée", async () => {
     const onAway = vi.fn();
     const user = userEvent.setup();
-    render(<SlotCell slot={EMPTY_SLOT} next={NEXT} onAssign={vi.fn()} onAway={onAway}
-      moveTargets={[]}
-      onMove={vi.fn()} onClear={vi.fn()} />);
+    render(<AssignDialog when="Ce midi" slot={EMPTY_SLOT} next={NEXT} onAssign={vi.fn()} onAway={onAway}
+      trigger={<button>Choisir un repas</button>} />);
 
-    await user.click(screen.getByRole("button", { name: /ajouter/i }));
+    await user.click(screen.getByRole("button", { name: "Choisir un repas" }));
     await user.click(await screen.findByRole("button", { name: "Je mange dehors" }));
 
     expect(onAway).toHaveBeenCalledWith(EMPTY_SLOT, true);
   });
+});
 
-  it("affiche un créneau dehors comme décidé", () => {
-    render(
-      <SlotCell
-        slot={{ ...EMPTY_SLOT, away: true }}
-        next={NEXT}
-        onAssign={vi.fn()}
-        onAway={vi.fn()}
-      moveTargets={[]}
-      onMove={vi.fn()}
-        onClear={vi.fn()}
-      />,
-    );
+describe("AssignDialog — filtre par tag", () => {
+  it("cherche dans le tag choisi, et le retire au second clic", async () => {
+    vi.mocked(listTags).mockResolvedValue([{ name: "rapide", count: 50 }]);
+    vi.mocked(searchMeals).mockResolvedValue([CARBO]);
+    const user = userEvent.setup();
+    renderDialog(NEXT, true);
+    await user.click(screen.getByRole("button", { name: "Choisir un repas" }));
+    await user.click(await screen.findByRole("combobox"));
 
-    expect(screen.getByText("Dehors")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Vider le créneau" })).toBeInTheDocument();
+    const tag = await screen.findByRole("button", { name: "rapide" });
+    await user.click(tag);
+    await waitFor(() => expect(searchMeals).toHaveBeenLastCalledWith("", "rapide"));
+    expect(tag).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(tag);
+    await waitFor(() => expect(searchMeals).toHaveBeenLastCalledWith("", undefined));
+  });
+});
+
+describe("AssignDialog — validation au clavier", () => {
+  it("met le focus sur Enregistrer quand un repas est déjà choisi", async () => {
+    const user = userEvent.setup();
+    render(<AssignDialog when="Ce midi" slot={{ ...EMPTY_SLOT, mealId: "m1", meal: CARBO }} next={NEXT}
+      onAssign={vi.fn()} onAway={vi.fn()} trigger={<button>Choisir un repas</button>} />);
+    await user.click(screen.getByRole("button", { name: "Choisir un repas" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Enregistrer" })).toHaveFocus());
+  });
+});
+
+describe("AssignDialog — création après un filtre", () => {
+  it("ne propose pas de créer tant que la recherche sans tag n'a pas répondu", async () => {
+    vi.mocked(listTags).mockResolvedValue([{ name: "rapide", count: 50 }]);
+    vi.mocked(searchMeals).mockResolvedValue([]);
+    const user = userEvent.setup();
+    renderDialog(NEXT, true);
+    await user.click(screen.getByRole("button", { name: "Choisir un repas" }));
+    await user.click(await screen.findByRole("combobox"));
+    const tag = await screen.findByRole("button", { name: "rapide" });
+    await user.click(tag);
+    await user.type(screen.getByPlaceholderText("Rechercher un repas…"), "Quiche");
+    await waitFor(() => expect(searchMeals).toHaveBeenLastCalledWith("Quiche", "rapide"));
+    await screen.findByText(/^Aucun/);
+
+    vi.mocked(searchMeals).mockReturnValue(new Promise(() => {}));
+    await user.click(tag);
+    await waitFor(() => expect(searchMeals).toHaveBeenLastCalledWith("Quiche", undefined));
+    expect(screen.queryByRole("option", { name: /Créer/ })).not.toBeInTheDocument();
   });
 });

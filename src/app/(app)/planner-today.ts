@@ -13,3 +13,9 @@ export function todayInAppTimeZone(timeZone = APP_TIME_ZONE): string {
     day: "2-digit",
   }).format(new Date());
 }
+
+export function hourInAppTimeZone(timeZone = APP_TIME_ZONE): number {
+  return Number(
+    new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(new Date()),
+  );
+}
