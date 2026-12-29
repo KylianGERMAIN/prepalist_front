@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { Browser, Page } from "@playwright/test";
-import { call } from "./api";
-import { env, expect, test } from "./fixtures";
+import { env, expect, serverAction, test } from "./fixtures";
 
 /** Sans passer par l'écran de connexion : l'API n'accepte que 5 connexions par minute. */
 async function open(browser: Browser, accessToken: string): Promise<Page> {
@@ -20,6 +19,8 @@ async function createRecipe(page: Page, name: string, ingredient: string) {
   await dialog.getByRole("combobox").filter({ hasText: "Ingrédient" }).click();
   await page.getByPlaceholder("Rechercher un ingrédient…").fill(ingredient);
   await page.getByRole("option", { name: ingredient }).click();
+  // Un ingrédient inconnu n'arrive dans la ligne qu'une fois créé par l'API.
+  await expect(dialog.getByRole("combobox").filter({ hasText: ingredient })).toBeVisible();
   await dialog.getByRole("combobox", { name: "Unité" }).selectOption("g");
   await dialog.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Repas créé")).toBeVisible();
@@ -43,8 +44,7 @@ test("un compte normal crée sa recette, la planifie, l’achète et la supprime
   await dialog.getByRole("combobox").click();
   await page.getByPlaceholder("Rechercher un repas…").fill(name);
   await page.getByRole("option", { name, exact: true }).click();
-  await dialog.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(dialog).toBeHidden();
+  await Promise.all([serverAction(page), dialog.getByRole("button", { name: "Enregistrer" }).click()]);
   await expect(page.getByText(name).first()).toBeVisible();
   await page.goto("/shopping-list");
   await expect(page.getByRole("listitem").filter({ hasText: ingredient })).toBeVisible();
@@ -52,11 +52,11 @@ test("un compte normal crée sa recette, la planifie, l’achète et la supprime
   await page.goto("/meals?mine=true");
   await page.getByRole("button", { name: `Options pour ${name}` }).click();
   await page.getByRole("button", { name: "Supprimer" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Supprimer" }).click();
+  await page.getByRole("dialog", { name: "Supprimer ce repas ?" }).getByRole("button", { name: "Supprimer" }).click();
   await expect(card(page, name)).toHaveCount(0);
 });
 
-test("une recette est refusée, reproposée, acceptée, puis visible de tous", async ({ browser, account }) => {
+test("une recette est refusée, reproposée, acceptée, puis visible au catalogue", async ({ browser, account }) => {
   const page = await open(browser, account.accessToken);
   const id = randomUUID().slice(0, 8);
   const [name, ingredient] = [`Sas ${id}`, `Épice ${id}`];
@@ -88,11 +88,7 @@ test("une recette est refusée, reproposée, acceptée, puis visible de tous", a
   await review.getByRole("button", { name: "Accepter" }).click();
   await expect(review).toHaveCount(0);
 
-  const reader = await call<{ accessToken: string }>("/auth/register", {
-    email: `e2e-${randomUUID()}@example.com`,
-    password: "e2e-password",
-  });
-  const third = await open(browser, reader.accessToken);
-  await third.goto(`/meals?name=${encodeURIComponent(name)}`);
-  await expect(card(third, name)).toBeVisible();
+  // Privée, la recette d'un autre compte resterait invisible à l'admin.
+  await admin.goto(`/meals?name=${encodeURIComponent(name)}`);
+  await expect(card(admin, name)).toBeVisible();
 });

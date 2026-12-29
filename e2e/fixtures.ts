@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect, type Page } from "@playwright/test";
 import { call } from "./api";
 
 type Account = { email: string; password: string; accessToken: string };
@@ -20,3 +20,7 @@ export function env(key: string): string {
   if (!value) throw new Error(`${key} absent : global-setup n'a pas tourné`);
   return value;
 }
+
+// L'UI est optimiste : sans attendre la Server Action, la navigation suivante part avant l'écriture.
+export const serverAction = (page: Page) =>
+  page.waitForResponse((r) => r.request().method() === "POST" && !!r.request().headers()["next-action"]);

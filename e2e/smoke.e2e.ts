@@ -1,9 +1,4 @@
-import type { Page } from "@playwright/test";
-import { env, expect, test } from "./fixtures";
-
-// L'UI est optimiste : sans attendre la Server Action, la navigation suivante part avant l'écriture.
-const serverAction = (page: Page) =>
-  page.waitForResponse((r) => r.request().method() === "POST" && !!r.request().headers()["next-action"]);
+import { env, expect, serverAction, test } from "./fixtures";
 
 test("un repas planifié arrive dans la liste de courses, et la coche tient", async ({ page, account }) => {
   const meal = env("E2E_MEAL");
