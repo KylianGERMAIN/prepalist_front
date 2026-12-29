@@ -78,15 +78,19 @@ function FieldError({ message }: { message?: string }) {
 export function MealDialog({
   mode,
   mealId,
+  isAdmin = false,
   trigger,
 }: {
   mode: "create" | "edit";
   mealId?: string;
+  /** À la création, l'admin publie au catalogue sauf s'il garde la recette pour lui. */
+  isAdmin?: boolean;
   trigger?: ReactElement;
 }) {
   const [open, setOpen] = useState(false);
   const submitRef = useRef<HTMLButtonElement>(null);
   const [loading, setLoading] = useState(false);
+  const [isPrivate, setIsPrivate] = useState(false);
   const [tagSuggestions, setTagSuggestions] = useState<TagCount[]>([]);
   const {
     register,
@@ -127,6 +131,7 @@ export function MealDialog({
       }
     } else {
       reset(EMPTY);
+      setIsPrivate(false);
     }
   }
 
@@ -143,7 +148,7 @@ export function MealDialog({
     };
 
     const res =
-      mode === "edit" && mealId ? await updateMeal(mealId, payload) : await createMeal(payload);
+      mode === "edit" && mealId ? await updateMeal(mealId, payload) : await createMeal(isPrivate ? { ...payload, isPrivate } : payload);
 
     if (res.ok) {
       toast.success(mode === "edit" ? "Repas mis à jour" : "Repas créé");
@@ -288,6 +293,18 @@ export function MealDialog({
                 </div>
               ))}
             </div>
+
+            {mode === "create" && isAdmin ? (
+              <label className="flex min-h-11 items-center gap-3">
+                <input
+                  type="checkbox"
+                  checked={isPrivate}
+                  onChange={(e) => setIsPrivate(e.target.checked)}
+                  className="size-5 shrink-0 accent-accent"
+                />
+                Garder pour moi
+              </label>
+            ) : null}
 
             <DialogFooter>
               <Button size="xl" ref={submitRef} type="submit" className="focus:ring-3 focus:ring-ring/50" disabled={isSubmitting}>

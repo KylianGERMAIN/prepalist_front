@@ -10,7 +10,7 @@ import { MealDialog } from "./meal-dialog";
 // Divisible par 2 et 3 : la dernière ligne de cartes est pleine.
 const LIMIT = 24;
 
-type SearchParams = { page?: string; name?: string; tag?: string; incomplete?: string };
+type SearchParams = { page?: string; name?: string; tag?: string; incomplete?: string; mine?: string };
 
 export default async function MealsPage({
   searchParams,
@@ -37,6 +37,7 @@ export default async function MealsPage({
         ...(sp.tag ? { tag: sp.tag } : {}),
         ...(sp.name ? { name: sp.name } : {}),
         ...(sp.incomplete === "true" ? { incomplete: true } : {}),
+        ...(sp.mine === "true" ? { mine: true } : {}),
       },
     },
   });
@@ -57,11 +58,11 @@ export default async function MealsPage({
         <h1 className="font-heading text-2xl font-medium tracking-tight">
           Repas <span className="tnum ml-1 text-base font-normal text-muted-foreground">{data?.total ?? 0}</span>
         </h1>
-        {isAdmin && <MealDialog mode="create" />}
+        <MealDialog mode="create" isAdmin={isAdmin} />
       </div>
 
       <MealsFilters tags={await tagsPromise} />
-      <MealsList meals={meals} isAdmin={isAdmin} />
+      <MealsList meals={meals} isAdmin={isAdmin} mine={sp.mine === "true"} />
 
       {totalPages > 1 ? (
         <div className="flex items-center justify-center gap-4">
@@ -98,6 +99,7 @@ function pageHref(sp: SearchParams, page: number): string {
   if (sp.name) q.set("name", sp.name);
   if (sp.tag) q.set("tag", sp.tag);
   if (sp.incomplete === "true") q.set("incomplete", "true");
+  if (sp.mine === "true") q.set("mine", "true");
   q.set("page", String(page));
   return `/meals?${q}`;
 }

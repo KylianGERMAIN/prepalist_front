@@ -15,6 +15,8 @@ const MEAL: Meal = {
   name: "Quiche",
   userId: null,
   status: "PUBLISHED",
+  submittedAt: null,
+  reviewNote: null,
   tags: ["tarte"],
   rating: null,
   ingredientCount: 1,
@@ -24,7 +26,7 @@ const MEAL: Meal = {
     {
       id: "mi1",
       ingredientId: "i1",
-      ingredient: { id: "i1", name: "Pâte brisée", defaultUnit: "rouleau", aisle: "DAIRY" },
+      ingredient: { id: "i1", name: "Pâte brisée", userId: null, defaultUnit: "rouleau", aisle: "DAIRY" },
       quantity: 0.25,
       unit: "rouleau",
     },

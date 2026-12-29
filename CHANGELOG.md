@@ -7,6 +7,10 @@ et le projet respecte le [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+### Ajouté
+
+- **Mes recettes** : chacun crée, modifie et supprime ses propres recettes, visibles de son compte seul, et les retrouve avec le filtre « Mes recettes ». « Adapter chez moi » copie une recette du catalogue.
+
 ## [0.7.1] - 2026-12-29
 
 ### Corrigé

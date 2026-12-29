@@ -66,6 +66,14 @@ describe("MealsFilters", () => {
     await act(async () => respond());
   });
 
+  it("ajoute « Mes recettes » aux filtres en cours", () => {
+    render(<MealsFilters tags={TAGS} />);
+    expect(screen.getByRole("link", { name: "Mes recettes" })).toHaveAttribute(
+      "href",
+      "/meals?tag=rapide&mine=true",
+    );
+  });
+
   it("abandonne une recherche en attente quand on quitte la page", () => {
     const { unmount } = render(<MealsFilters tags={TAGS} />);
     type("poulet");
