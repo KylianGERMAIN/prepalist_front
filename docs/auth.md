@@ -39,7 +39,7 @@ Le matcher du proxy exclut `/api` : les Route Handlers d'auth ne passent pas par
 
 ## Page d'accueil
 
-Sans session, le proxy réécrit `GET /` vers `src/app/welcome/page.tsx` : l'adresse reste `/`. Avec une session, `/` est le planning et `/welcome` y redirige. Les autres pages protégées redirigent toujours vers `/login`.
+Sans aucun cookie de session, le proxy réécrit `GET /` vers `src/app/welcome/page.tsx` : l'adresse reste `/`. Avec une session, `/` est le planning et `/welcome` y redirige. Une session que l'API refuse de renouveler, une Server Action et les autres pages protégées vont vers `/login`. L'app installée s'ouvre sur `/login` (`start_url` dans `src/app/manifest.ts`), d'où le proxy ramène au planning si la session tient.
 
 ## Refresh transparent dans `src/proxy.ts`
 
@@ -63,12 +63,14 @@ sequenceDiagram
         else échec ou réponse mal formée
             P-->>B: redirection /login
         end
-    else aucun cookie
+    else aucun cookie, GET ou HEAD /
+        P->>SC: réécriture vers /welcome
+    else aucun cookie, autre requête
         P-->>B: redirection /login
     end
 ```
 
-Sources : `proxy` pour l'aiguillage, `tryRefresh` pour l'appel et la validation de la paire avant pose des cookies (`src/proxy.ts`). Sur une page publique (`PUBLIC_PATHS` : `/login`, `/register`), un utilisateur déjà connecté ou rafraîchi est redirigé vers `/`, sinon la page s'affiche.
+Sources : `proxy` pour l'aiguillage, `tryRefresh` pour l'appel et la validation de la paire avant pose des cookies (`src/proxy.ts`). Sur une page publique (`PUBLIC_PATHS` : `/login`, `/register`, `/welcome`), un utilisateur déjà connecté ou rafraîchi est redirigé vers `/`, sinon la page s'affiche.
 
 Le proxy fait un appel réseau à chaque expiration de l'access, soit environ toutes les 15 min ; le commentaire `ponytail:` de `proxy` note qu'on peut décoder l'`exp` localement si la latence gêne.
 

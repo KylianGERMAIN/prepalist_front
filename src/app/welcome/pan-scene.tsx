@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { Shuffle } from "lucide-react";
+import { Pause, Play, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Food, type FoodName } from "./foods";
 import styles from "./welcome.module.css";
@@ -36,11 +36,22 @@ function dayPosition(index: number) {
 
 export function PanScene() {
   const [turn, setTurn] = useState(0);
+  const [paused, setPaused] = useState(false);
   const today = turn % WEEK.length;
   const { day, dish, foods } = WEEK[today];
 
   return (
-    <div>
+    <div className="relative" data-motion-paused={paused || undefined}>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="absolute top-0 right-0 text-muted-foreground motion-reduce:hidden"
+        aria-label="Mettre les animations en pause"
+        aria-pressed={paused}
+        onClick={() => setPaused((value) => !value)}
+      >
+        {paused ? <Play /> : <Pause />}
+      </Button>
       <svg viewBox="0 40 760 690" className="w-full overflow-visible" role="img" aria-label="Une poêle fait sauter les ingrédients du plat, sous les sept jours de la semaine">
         <path d="M45 419A322 390 0 0 1 675 419" fill="none" stroke="var(--border)" strokeWidth="2" strokeDasharray="2 12" strokeLinecap="round" />
 
@@ -77,14 +88,14 @@ export function PanScene() {
           <rect x="170" y="708" width="380" height="12" rx="6" fill="var(--pan-deep)" />
         </g>
 
-        <g className={styles.pan}>
-          <path d="M556 548 736 486C752 481 764 499 751 510L570 590Z" fill="var(--pan-deep)" />
-          <path d="M640 524 730 493" stroke="var(--pan-rim)" strokeWidth="6" strokeLinecap="round" />
-          <ellipse cx="360" cy="558" rx="222" ry="52" fill="var(--pan-rim)" />
-          <ellipse cx="360" cy="561" rx="208" ry="44" fill="var(--pan-deep)" />
-        </g>
-
         <g key={turn}>
+          <g className={styles.pan}>
+            <path d="M556 548 736 486C752 481 764 499 751 510L570 590Z" fill="var(--pan-deep)" />
+            <path d="M640 524 730 493" stroke="var(--pan-rim)" strokeWidth="6" strokeLinecap="round" />
+            <ellipse cx="360" cy="558" rx="222" ry="52" fill="var(--pan-rim)" />
+            <ellipse cx="360" cy="561" rx="208" ry="44" fill="var(--pan-deep)" />
+          </g>
+
           {TOSS.map((toss, index) => (
             <g key={index} transform={`translate(${toss.x} 562)`}>
               <g
@@ -105,11 +116,11 @@ export function PanScene() {
               </g>
             </g>
           ))}
-        </g>
 
-        <g className={styles.pan}>
-          <path d="M138 558C138 587 237 610 360 610S582 587 582 558C578 622 540 658 484 658H236C180 658 142 622 138 558Z" fill="var(--pan)" />
-          <path d="M160 600C172 628 198 645 236 645" fill="none" stroke="var(--pan-rim)" strokeWidth="6" strokeLinecap="round" />
+          <g className={styles.pan}>
+            <path d="M138 558C138 587 237 610 360 610S582 587 582 558C578 622 540 658 484 658H236C180 658 142 622 138 558Z" fill="var(--pan)" />
+            <path d="M160 600C172 628 198 645 236 645" fill="none" stroke="var(--pan-rim)" strokeWidth="6" strokeLinecap="round" />
+          </g>
         </g>
       </svg>
 

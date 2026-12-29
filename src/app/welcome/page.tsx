@@ -7,6 +7,7 @@ import { PanScene } from "./pan-scene";
 import { Portions } from "./portions";
 import { Threads } from "./threads";
 import { WeekTart } from "./week-tart";
+import styles from "./welcome.module.css";
 
 export const metadata: Metadata = {
   title: "PrepaList : tes repas de la semaine et ta liste de courses",
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 const RULES = [
   { title: "Tes 5 étoiles reviennent.", text: "Tu notes tes plats. Les meilleurs passent plus souvent, ceux que tu n’aimes pas se font oublier." },
-  { title: "Une tarte par semaine.", text: "Une seule, mais toutes les semaines. C’est la règle de la maison." },
+  { title: "Une tarte par semaine.", text: "Une seule, et parfois ses restes le lendemain midi. C’est la règle de la maison." },
   { title: "Les plats longs attendent samedi.", text: "En semaine, on fait simple." },
   { title: "Pas de velouté en août.", text: "Les plats d’hiver restent en hiver, ceux d’été en été." },
 ];
@@ -24,7 +25,7 @@ const CTA = "h-12 px-6 text-base pointer-coarse:h-12";
 
 export default function WelcomePage() {
   return (
-    <div className="flex-1 overflow-x-clip">
+    <div className={cn(styles.page, "flex-1 overflow-x-clip")}>
       <header className="sticky top-0 z-10 border-b border-sidebar-border bg-sidebar">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
           <span className="font-heading text-xl tracking-tight">

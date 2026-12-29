@@ -43,8 +43,8 @@ export async function proxy(req: NextRequest) {
   }
 
   if (isPublic) return NextResponse.next();
-  // GET seulement : une Server Action du planning, session expirée, doit aller sur /login.
-  if (pathname === "/" && req.method === "GET") {
+  // Ni Server Action (POST), ni session à renouer (`refresh`) : celles-là vont sur /login.
+  if (pathname === "/" && !refresh && (req.method === "GET" || req.method === "HEAD")) {
     return NextResponse.rewrite(new URL(LANDING, req.url));
   }
   return NextResponse.redirect(new URL("/login", req.url));

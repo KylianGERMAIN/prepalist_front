@@ -118,3 +118,8 @@
     transform: rotate(110deg);
   }
 }
+
+/* Le bouton pause est dans la première section, mais il arrête toute la page. */
+.page:has([data-motion-paused]) :is(.toss, .pan, .flame, .flow, .check) {
+  animation-play-state: paused;
+}
