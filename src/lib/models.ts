@@ -6,6 +6,8 @@ import type { components } from "./api-types";
 export type Meal = components["schemas"]["MealDto"];
 /** Items de la liste GET /meals, sans les `ingredients`. */
 export type MealSummary = components["schemas"]["MealSummaryDto"];
+/** Recette proposée, avec les noms proches déjà au catalogue. */
+export type PendingMeal = components["schemas"]["PendingMealDto"];
 export type MealIngredient = components["schemas"]["MealIngredient"];
 export type Ingredient = components["schemas"]["Ingredient"];
 export type CreateMealInput = components["schemas"]["CreateMealDto"];

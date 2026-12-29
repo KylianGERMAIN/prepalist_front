@@ -1,11 +1,22 @@
 import Link from "next/link";
 import { Settings } from "lucide-react";
+import { serverApi } from "@/lib/api";
+import { getCurrentUser } from "@/lib/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Footer } from "./footer";
 import { LogoutButton } from "./logout-button";
 import { BottomNav, NavLinks } from "./nav-links";
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+async function countPending(): Promise<number> {
+  const api = await serverApi();
+  const { data } = await api.GET("/meals/pending/count", {});
+  return data?.count ?? 0;
+}
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentUser();
+  // Pas attendu : le menu s'affiche sans le compteur, dont l'échec reste sans effet.
+  const pendingCount = user?.role === "ADMIN" ? countPending().catch(() => 0) : undefined;
   return (
     <div className="flex flex-1 flex-col">
       <header className="sticky top-0 z-10 border-b border-sidebar-border bg-sidebar">
@@ -14,7 +25,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Link href="/" className="font-heading text-xl tracking-tight">
               PrepaList<span className="text-accent">.</span>
             </Link>
-            <NavLinks />
+            <NavLinks pendingCount={pendingCount} />
           </div>
           <div className="flex items-center gap-1">
             <Link
@@ -34,7 +45,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <Footer />
-      <BottomNav />
+      <BottomNav pendingCount={pendingCount} />
     </div>
   );
 }

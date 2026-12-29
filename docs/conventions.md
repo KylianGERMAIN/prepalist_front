@@ -56,7 +56,7 @@ export function errorText(error: unknown, fallback = "Erreur inattendue."): stri
 ```
 
 - `ActionResult` est le type de retour des Server Actions de mutation : l'erreur arrive au client comme une valeur, pas comme une exception.
-- Une action de création qui doit rendre la ressource étend la même union en ligne : `createQuickMeal` (`planner-actions.ts`), `createIngredient` (`meals/actions.ts`).
+- Une action qui doit rendre la ressource étend la même union : `createQuickMeal` (`planner-actions.ts`), `createIngredient`, `submitMeal` et `withdrawMeal` (`meals/actions.ts`).
 - Les actions de lecture renvoient la donnée ou une valeur vide, pas un `ActionResult` : `getMeal`, `searchIngredients`, `searchMeals`.
 - `errorText` sert aussi à `postAuth` (`src/lib/auth.ts`), côté Route Handlers d'auth.
 

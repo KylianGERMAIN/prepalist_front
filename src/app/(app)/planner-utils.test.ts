@@ -11,6 +11,8 @@ function meal(overrides: Partial<MealSummary> = {}): MealSummary {
     name: "Chili",
     userId: null,
     status: "PUBLISHED",
+    submittedAt: null,
+    reviewNote: null,
     rating: 4,
     tags: [],
     ingredientCount: 1,

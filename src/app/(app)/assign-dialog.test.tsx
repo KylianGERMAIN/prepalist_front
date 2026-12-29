@@ -30,13 +30,12 @@ const EMPTY_SLOT = {
 
 const NEXT: NextSlotInfo = { label: "mercredi soir", occupant: null, away: false };
 
-function renderDialog(next: NextSlotInfo | null = NEXT, canCreateMeals = false) {
+function renderDialog(next: NextSlotInfo | null = NEXT) {
   const onAssign = vi.fn();
   render(
     <AssignDialog when="Ce midi"
       slot={EMPTY_SLOT}
       next={next ?? undefined}
-      canCreateMeals={canCreateMeals}
       onAssign={onAssign}
       onAway={vi.fn()}
       trigger={<button>Choisir un repas</button>}
@@ -172,7 +171,7 @@ describe("AssignDialog — création rapide", () => {
     const PORC = { id: "m9", name: "Porc à la crème", tags: [], ingredientCount: 0 } as unknown as MealSummary;
     vi.mocked(createQuickMeal).mockResolvedValue({ ok: true, meal: PORC });
     const user = userEvent.setup();
-    const onAssign = renderDialog(NEXT, true);
+    const onAssign = renderDialog();
     await search(user, "Porc à la crème");
 
     await user.click(await screen.findByRole("option", { name: "Créer « Porc à la crème »" }));
@@ -185,19 +184,10 @@ describe("AssignDialog — création rapide", () => {
   it("ne propose pas la création quand le nom existe déjà", async () => {
     vi.mocked(searchMeals).mockResolvedValue([CARBO]);
     const user = userEvent.setup();
-    renderDialog(NEXT, true);
+    renderDialog();
     await search(user, "pâtes carbo");
 
     await screen.findByRole("option", { name: "Pâtes carbo" });
-    expect(screen.queryByRole("option", { name: /Créer/ })).not.toBeInTheDocument();
-  });
-
-  it("ne propose pas la création à un compte non admin", async () => {
-    const user = userEvent.setup();
-    renderDialog(NEXT, false);
-    await search(user, "Porc");
-
-    expect(await screen.findByText("Aucun repas.")).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: /Créer/ })).not.toBeInTheDocument();
   });
 });
@@ -228,7 +218,7 @@ describe("AssignDialog — filtre par tag", () => {
     vi.mocked(listTags).mockResolvedValue([{ name: "rapide", count: 50 }]);
     vi.mocked(searchMeals).mockResolvedValue([CARBO]);
     const user = userEvent.setup();
-    renderDialog(NEXT, true);
+    renderDialog();
     await user.click(screen.getByRole("button", { name: "Choisir un repas" }));
     await user.click(await screen.findByRole("combobox"));
 
@@ -257,7 +247,7 @@ describe("AssignDialog — création après un filtre", () => {
     vi.mocked(listTags).mockResolvedValue([{ name: "rapide", count: 50 }]);
     vi.mocked(searchMeals).mockResolvedValue([]);
     const user = userEvent.setup();
-    renderDialog(NEXT, true);
+    renderDialog();
     await user.click(screen.getByRole("button", { name: "Choisir un repas" }));
     await user.click(await screen.findByRole("combobox"));
     const tag = await screen.findByRole("button", { name: "rapide" });

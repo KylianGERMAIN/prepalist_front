@@ -23,13 +23,11 @@ export function MealCombobox({
   label,
   onSelect,
   focusAfterSelect,
-  canCreate = false,
 }: {
   value?: string;
   label?: string;
   onSelect: (meal: MealSummary) => void;
   focusAfterSelect?: RefObject<HTMLElement | null>;
-  canCreate?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(false);
@@ -46,7 +44,6 @@ export function MealCombobox({
   // Proposée seulement sur les résultats de la saisie en cours : sinon un Entrée
   // tapé avant leur retour créerait un doublon d'un repas existant.
   const canOfferCreate =
-    canCreate &&
     // Un filtre peut masquer le repas qui porte déjà ce nom.
     !tag &&
     !itemsFor?.tag &&

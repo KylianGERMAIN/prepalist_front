@@ -29,13 +29,11 @@ export function PlanGrid({
   plan,
   todayIndex,
   upcoming = null,
-  canCreateMeals = false,
 }: {
   plan: Plan;
   todayIndex: number | null;
   /** Prochain repas, sélectionné à l'ouverture ; `null` hors du plan : premier créneau. */
   upcoming?: Moment | null;
-  canCreateMeals?: boolean;
 }) {
   const [optimisticSlots, dispatch] = useOptimistic(plan.slots, slotsReducer);
   const [, startTransition] = useTransition();
@@ -342,7 +340,6 @@ export function PlanGrid({
           slot={selected}
           when={whenLabel(plan.startDate, selected, todayIndex)}
           next={nextInfo(selected)}
-          canCreateMeals={canCreateMeals}
           suggesting={suggesting.includes(selected.id)}
           moving={moving}
           onSuggest={() => handleSuggest(selected)}

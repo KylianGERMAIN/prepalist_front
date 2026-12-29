@@ -8,6 +8,7 @@ import type { MealSummary, UpdateMealStateInput } from "@/lib/models";
 import { deleteMeal, setMealState } from "./actions";
 import { MealDialog } from "./meal-dialog";
 import { MealDetailsDialog } from "./meal-details-dialog";
+import { MealStatusBadge } from "@/components/meal-status-badge";
 import { IncompleteBadge } from "@/components/incomplete-badge";
 import { NativeSelect } from "@/components/ui/native-select";
 
@@ -19,7 +20,15 @@ function stateReducer(meals: MealSummary[], { mealId, patch }: StatePatch): Meal
   return meals.map((meal) => (meal.id === mealId ? { ...meal, ...patch } : meal));
 }
 
-export function MealsList({ meals, isAdmin }: { meals: MealSummary[]; isAdmin: boolean }) {
+export function MealsList({
+  meals,
+  isAdmin,
+  mine = false,
+}: {
+  meals: MealSummary[];
+  isAdmin: boolean;
+  mine?: boolean;
+}) {
   const [optimisticMeals, patchOptimistic] = useOptimistic(meals, stateReducer);
   const [, startTransition] = useTransition();
 
@@ -34,7 +43,9 @@ export function MealsList({ meals, isAdmin }: { meals: MealSummary[]; isAdmin: b
   if (optimisticMeals.length === 0) {
     return (
       <p className="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground">
-        {isAdmin ? "Aucun repas ici. Change la recherche, ou crée un repas." : "Aucun repas ici. Change la recherche."}
+        {mine
+          ? "Aucune recette à toi ici. Crée un repas, ou ouvre une fiche et adapte-la."
+          : "Aucun repas ici. Change la recherche, ou crée un repas."}
       </p>
     );
   }
@@ -46,6 +57,7 @@ export function MealsList({ meals, isAdmin }: { meals: MealSummary[]; isAdmin: b
           key={meal.id}
           meal={meal}
           isAdmin={isAdmin}
+          mine={mine}
           onRate={(rating) => updateState(meal.id, { rating })}
         />
       ))}
@@ -56,13 +68,18 @@ export function MealsList({ meals, isAdmin }: { meals: MealSummary[]; isAdmin: b
 function MealCard({
   meal,
   isAdmin,
+  mine,
   onRate,
 }: {
   meal: MealSummary;
   isAdmin: boolean;
+  mine: boolean;
   onRate: (rating: number | null) => void;
 }) {
   const [showMore, setShowMore] = useState(false);
+  // L'API ne sert à un compte que le catalogue, sans propriétaire, et ses recettes.
+  const isOwn = meal.userId !== null;
+  const canEdit = isOwn ? meal.status !== "PENDING" : isAdmin;
   const details = [meal.rating ? `${meal.rating}/5` : null, ...meal.tags].filter(Boolean).join(" · ");
 
   return (
@@ -77,7 +94,13 @@ function MealCard({
             >
               <span className="leading-tight font-medium wrap-break-word">{meal.name}</span>
               {details ? <span className="text-sm text-muted-foreground">{details}</span> : null}
-              {meal.ingredientCount === 0 ? <IncompleteBadge /> : null}
+              <span className="mt-1 flex flex-wrap gap-1.5 empty:hidden">
+                <MealStatusBadge meal={meal} mine={mine} />
+                {meal.ingredientCount === 0 ? <IncompleteBadge /> : null}
+              </span>
+              {meal.reviewNote ? (
+                <span className="mt-1 line-clamp-2 text-sm wrap-break-word text-muted-foreground">{meal.reviewNote}</span>
+              ) : null}
             </button>
           }
         />
@@ -108,7 +131,7 @@ function MealCard({
               </option>
             ))}
           </NativeSelect>
-          {isAdmin ? (
+          {canEdit ? (
             <>
               <MealDialog mode="edit" mealId={meal.id} trigger={<Button size="xl" variant="outline">Modifier</Button>} />
               <ConfirmDialog
