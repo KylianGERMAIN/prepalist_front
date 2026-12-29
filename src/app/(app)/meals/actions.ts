@@ -27,6 +27,15 @@ export async function createMeal(input: CreateMealInput): Promise<ActionResult> 
   return { ok: true };
 }
 
+/** Copie privée d'une recette du catalogue. */
+export async function copyMeal(id: string): Promise<ActionResult> {
+  const api = await serverApi();
+  const { error } = await api.POST("/meals/{id}/copy", { params: { path: { id } } });
+  if (error) return { ok: false, error: errorText(error) };
+  revalidatePath("/meals");
+  return { ok: true };
+}
+
 export async function updateMeal(id: string, input: UpdateMealInput): Promise<ActionResult> {
   const api = await serverApi();
   const { error } = await api.PATCH("/meals/{id}", { params: { path: { id } }, body: input });

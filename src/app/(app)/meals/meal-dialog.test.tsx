@@ -12,7 +12,7 @@ vi.mock("./actions", () => ({
   createIngredient: vi.fn(),
 }));
 
-import { createIngredient, getMeal, searchIngredients, updateMeal } from "./actions";
+import { createIngredient, createMeal, getMeal, searchIngredients, updateMeal } from "./actions";
 
 function mealWith(unit: string): Meal {
   return {
@@ -218,5 +218,31 @@ describe("MealDialog — tags", () => {
     await user.click(screen.getByRole("button"));
     await screen.findByLabelText("Tags");
     expect(screen.getByRole("button", { name: "Retirer le tag hiver" })).toBeInTheDocument();
+  });
+});
+
+describe("MealDialog — destination", () => {
+  const create = async (isAdmin: boolean, keep: boolean) => {
+    vi.mocked(createMeal).mockReset().mockResolvedValue({ ok: true });
+    render(<MealDialog mode="create" isAdmin={isAdmin} />);
+    fireEvent.click(screen.getByRole("button", { name: "Nouveau repas" }));
+    fireEvent.change(await screen.findByLabelText("Nom"), { target: { value: "Dahl" } });
+    if (keep) fireEvent.click(screen.getByRole("checkbox", { name: "Garder pour moi" }));
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer" }));
+    await waitFor(() => expect(createMeal).toHaveBeenCalledOnce());
+    return vi.mocked(createMeal).mock.calls[0][0];
+  };
+
+  it("laisse l’admin garder une recette pour lui", async () => {
+    expect(await create(true, true)).toMatchObject({ name: "Dahl", isPrivate: true });
+  });
+
+  it("publie par défaut la recette d’un admin", async () => {
+    expect(await create(true, false)).not.toHaveProperty("isPrivate");
+  });
+
+  it("ne montre pas le choix à un compte normal", async () => {
+    await create(false, false);
+    expect(screen.queryByRole("checkbox")).toBeNull();
   });
 });

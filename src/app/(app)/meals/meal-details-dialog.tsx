@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type ReactElement } from "react";
+import { useRef, useState, useTransition, type ReactElement } from "react";
 import { Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -12,11 +13,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { formatUnit } from "@/lib/units";
 import type { Meal } from "@/lib/models";
 import { formatQuantity } from "@/lib/quantity";
-import { getMeal } from "./actions";
+import { copyMeal, getMeal } from "./actions";
 import { cookHref } from "./cook-href";
 
 /** Fiche en lecture, ouverte à tous les comptes. */
@@ -33,6 +34,8 @@ export function MealDetailsDialog({
   const [open, setOpen] = useState(false);
   const [meal, setMeal] = useState<Meal | null>(null);
   const [failed, setFailed] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [copying, startCopy] = useTransition();
   const requested = useRef<string | null>(null);
 
   // Chargée à l'ouverture : la liste ne porte qu'un résumé, sans ingrédients.
@@ -42,11 +45,24 @@ export function MealDetailsDialog({
     const id = mealId;
     requested.current = id;
     setFailed(false);
+    setCopied(false);
     const full = await getMeal(id).catch(() => null);
     // Réponse d'une ouverture précédente, arrivée après celle-ci.
     if (requested.current !== id) return;
     setMeal(full);
     setFailed(!full);
+  }
+
+  function copy() {
+    startCopy(async () => {
+      const res = await copyMeal(mealId);
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      setCopied(true);
+      toast.success("Copiée dans tes recettes");
+    });
   }
 
   const loading = open && !failed && meal?.id !== mealId;
@@ -96,6 +112,19 @@ export function MealDetailsDialog({
               </section>
             ) : null}
             <DialogFooter>
+              {copied ? (
+                <Link
+                  href="/meals?mine=true"
+                  onClick={() => setOpen(false)}
+                  className={buttonVariants({ variant: "outline", size: "xl" })}
+                >
+                  Voir mes recettes
+                </Link>
+              ) : meal.userId === null ? (
+                <Button size="xl" variant="outline" onClick={copy} disabled={copying}>
+                  {copying ? "Copie…" : "Adapter chez moi"}
+                </Button>
+              ) : null}
               <Link href={cookHref(meal.id, servings)} className={buttonVariants({ size: "xl" })}>
                 Cuisiner
               </Link>

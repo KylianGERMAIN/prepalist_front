@@ -16,6 +16,8 @@ function meal(overrides: Partial<MealSummary> = {}): MealSummary {
     name: "Chili",
     userId: null,
     status: "PUBLISHED",
+    submittedAt: null,
+    reviewNote: null,
     rating: null,
     tags: [],
     ingredientCount: 1,
@@ -68,20 +70,26 @@ describe("MealsList", () => {
     await waitFor(() => expect(select).toHaveValue("5"));
   });
 
-  it("n’invite pas un compte sans droit de création à créer un repas", () => {
-    render(<MealsList meals={[]} isAdmin={false} />);
+  it("invite à créer ou adapter quand « Mes recettes » est vide", () => {
+    render(<MealsList meals={[]} isAdmin={false} mine />);
 
-    expect(screen.queryByText(/crée un repas/)).not.toBeInTheDocument();
+    expect(screen.getByText(/adapte-la/)).toBeInTheDocument();
   });
 
-  it("réserve la modification et la suppression à l’admin", () => {
+  it("laisse chacun modifier ses recettes, et l’admin seul le catalogue", () => {
+    const edit = () => screen.queryByRole("button", { name: "Modifier" });
     const { rerender } = render(<MealsList meals={[meal()]} isAdmin={false} />);
     openOptions();
-    expect(screen.queryByRole("button", { name: "Supprimer" })).toBeNull();
+    expect(edit()).toBeNull();
+    expect(screen.queryByText("Privée")).toBeNull();
 
     rerender(<MealsList meals={[meal()]} isAdmin />);
-    expect(screen.getByRole("button", { name: "Modifier" })).toBeInTheDocument();
+    expect(edit()).toBeInTheDocument();
+
+    rerender(<MealsList meals={[meal({ userId: "u1", status: "PRIVATE" })]} isAdmin={false} />);
+    expect(edit()).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Supprimer" })).toBeInTheDocument();
+    expect(screen.getByText("Privée")).toBeInTheDocument();
   });
 
   it("signale un repas sans ingrédient, et lui seul", () => {

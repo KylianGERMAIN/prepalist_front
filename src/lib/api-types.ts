@@ -100,8 +100,42 @@ export interface paths {
         /** Recherche dans le catalogue d’ingrédients */
         get: operations["IngredientsController_search"];
         put?: never;
-        /** Ajoute un ingrédient au catalogue (admin uniquement) */
+        /** Crée un ingrédient : personnel, ou au catalogue pour un admin */
         post: operations["IngredientsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ingredients/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accepte au catalogue un ingrédient soumis (admin uniquement) */
+        post: operations["IngredientsController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ingredients/{id}/replace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remplace un ingrédient soumis par un du catalogue (admin uniquement) */
+        post: operations["IngredientsController_replace"];
         delete?: never;
         options?: never;
         head?: never;
@@ -132,10 +166,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Liste paginée du catalogue de repas (filtres tag/name/incomplete) */
+        /** Liste paginée du catalogue de repas (filtres tag/name/incomplete/mine) */
         get: operations["MealsController_findAll"];
         put?: never;
-        /** Crée un repas (admin uniquement) */
+        /** Crée un repas : privé, ou au catalogue pour un admin */
         post: operations["MealsController_create"];
         delete?: never;
         options?: never;
@@ -160,6 +194,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/meals/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recettes à valider (admin uniquement) */
+        get: operations["MealsController_pending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meals/pending/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nombre de recettes à valider (admin uniquement) */
+        get: operations["MealsController_countPending"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meals/{id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copie une recette visible dans ses recettes */
+        post: operations["MealsController_copy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meals/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose sa recette au catalogue */
+        post: operations["MealsController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meals/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retire sa proposition */
+        post: operations["MealsController_withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meals/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accepte une recette au catalogue (admin uniquement) */
+        post: operations["MealsController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/meals/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuse une recette, avec un motif (admin uniquement) */
+        post: operations["MealsController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meals/{id}": {
         parameters: {
             query?: never;
@@ -171,11 +324,11 @@ export interface paths {
         get: operations["MealsController_findOne"];
         put?: never;
         post?: never;
-        /** Supprime un repas (admin uniquement) */
+        /** Supprime sa recette, ou celle du catalogue pour un admin */
         delete: operations["MealsController_remove"];
         options?: never;
         head?: never;
-        /** Met à jour la recette (admin uniquement) */
+        /** Met à jour sa recette, ou celle du catalogue pour un admin */
         patch: operations["MealsController_update"];
         trace?: never;
     };
@@ -423,6 +576,8 @@ export interface components {
         Ingredient: {
             id: string;
             name: string;
+            /** @description null = catalogue commun ; sinon compte qui l’a créé, seul à le voir. */
+            userId: string | null;
             /** @enum {string|null} */
             defaultUnit: "g" | "ml" | "pièce" | "tranche" | "gousse" | "feuille" | "boîte" | "rouleau" | "boule" | "c.à.s" | "c.à.c" | null;
             /** @enum {string|null} */
@@ -434,6 +589,16 @@ export interface components {
             defaultUnit?: "g" | "ml" | "pièce" | "tranche" | "gousse" | "feuille" | "boîte" | "rouleau" | "boule" | "c.à.s" | "c.à.c" | null;
             /** @enum {string|null} */
             aisle?: "PRODUCE" | "BAKERY" | "MEAT_FISH" | "DAIRY" | "CHEESE_DELI" | "PANTRY_SAVORY" | "PANTRY_SWEET" | "FROZEN" | "DRINKS" | "HOUSEHOLD" | "OTHER" | null;
+        };
+        ApproveIngredientDto: {
+            /** @enum {string} */
+            aisle: "PRODUCE" | "BAKERY" | "MEAT_FISH" | "DAIRY" | "CHEESE_DELI" | "PANTRY_SAVORY" | "PANTRY_SWEET" | "FROZEN" | "DRINKS" | "HOUSEHOLD" | "OTHER";
+            /** @description Nom corrigé, si besoin */
+            name?: string;
+        };
+        ReplaceIngredientDto: {
+            /** @description Ingrédient du catalogue à utiliser à la place */
+            ingredientId: string;
         };
         UpdateIngredientDto: {
             /** @enum {string|null} */
@@ -448,6 +613,13 @@ export interface components {
             userId: string | null;
             /** @enum {string} */
             status: "PRIVATE" | "PENDING" | "PUBLISHED";
+            /**
+             * Format: date-time
+             * @description Date de proposition, tant que la recette est en attente.
+             */
+            submittedAt: string | null;
+            /** @description Motif du refus, jusqu’à la proposition suivante. */
+            reviewNote: string | null;
             rating: number | null;
             tags: string[];
             /** @description 0 = repas à compléter, absent de la liste de courses. */
@@ -466,6 +638,46 @@ export interface components {
             /** @description Nombre de repas qui portent ce tag. */
             count: number;
         };
+        MealIngredient: {
+            id: string;
+            ingredient: components["schemas"]["Ingredient"];
+            ingredientId: string;
+            quantity: number;
+            /** @enum {string} */
+            unit: "g" | "ml" | "pièce" | "tranche" | "gousse" | "feuille" | "boîte" | "rouleau" | "boule" | "c.à.s" | "c.à.c";
+        };
+        SimilarMealDto: {
+            id: string;
+            name: string;
+        };
+        PendingMealDto: {
+            id: string;
+            name: string;
+            /** @description Compte propriétaire, null pour une recette de l’application. */
+            userId: string | null;
+            /** @enum {string} */
+            status: "PRIVATE" | "PENDING" | "PUBLISHED";
+            /**
+             * Format: date-time
+             * @description Date de proposition, tant que la recette est en attente.
+             */
+            submittedAt: string | null;
+            /** @description Motif du refus, jusqu’à la proposition suivante. */
+            reviewNote: string | null;
+            rating: number | null;
+            tags: string[];
+            /** @description 0 = repas à compléter, absent de la liste de courses. */
+            ingredientCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            description: string | null;
+            ingredients: components["schemas"]["MealIngredient"][];
+            /** @description Recettes du catalogue au nom proche : doublons possibles. */
+            similar: components["schemas"]["SimilarMealDto"][];
+        };
+        PendingCountDto: {
+            count: number;
+        };
         MealIngredientDto: {
             ingredientId: string;
             quantity: number;
@@ -479,14 +691,8 @@ export interface components {
             /** @description Procédé, astuces. Espaces de bord retirés ; une chaîne vide ou blanche vaut null. */
             description?: string | null;
             ingredients?: components["schemas"]["MealIngredientDto"][];
-        };
-        MealIngredient: {
-            id: string;
-            ingredient: components["schemas"]["Ingredient"];
-            ingredientId: string;
-            quantity: number;
-            /** @enum {string} */
-            unit: "g" | "ml" | "pièce" | "tranche" | "gousse" | "feuille" | "boîte" | "rouleau" | "boule" | "c.à.s" | "c.à.c";
+            /** @description true = visible de son seul auteur. Défaut : false pour un admin, true sinon ; false est refusé à un compte normal. */
+            isPrivate?: boolean;
         };
         MealDto: {
             id: string;
@@ -495,6 +701,13 @@ export interface components {
             userId: string | null;
             /** @enum {string} */
             status: "PRIVATE" | "PENDING" | "PUBLISHED";
+            /**
+             * Format: date-time
+             * @description Date de proposition, tant que la recette est en attente.
+             */
+            submittedAt: string | null;
+            /** @description Motif du refus, jusqu’à la proposition suivante. */
+            reviewNote: string | null;
             rating: number | null;
             tags: string[];
             /** @description 0 = repas à compléter, absent de la liste de courses. */
@@ -504,6 +717,22 @@ export interface components {
             description: string | null;
             ingredients: components["schemas"]["MealIngredient"][];
         };
+        ApproveMealDto: {
+            /**
+             * Format: date-time
+             * @description Celui de la file : une recette retirée puis reproposée entre-temps est refusée (409)
+             */
+            submittedAt: string;
+        };
+        RejectMealDto: {
+            /**
+             * Format: date-time
+             * @description Celui de la file : une recette retirée puis reproposée entre-temps est refusée (409)
+             */
+            submittedAt: string;
+            /** @description Motif, lu par l’auteur */
+            note: string;
+        };
         UpdateMealDto: {
             name?: string;
             /** @description Normalisés : minuscules, espaces réduits, doublons retirés. */
@@ -511,6 +740,11 @@ export interface components {
             /** @description Procédé, astuces. Espaces de bord retirés ; une chaîne vide ou blanche vaut null. */
             description?: string | null;
             ingredients?: components["schemas"]["MealIngredientDto"][];
+            /**
+             * Format: date-time
+             * @description Exigé sur une recette en attente : celui de la file, 409 si elle a été reproposée depuis
+             */
+            submittedAt?: string;
         };
         UpdateMealStateDto: {
             rating?: number | null;
@@ -790,6 +1024,56 @@ export interface operations {
             };
         };
     };
+    IngredientsController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveIngredientDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ingredient"];
+                };
+            };
+        };
+    };
+    IngredientsController_replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceIngredientDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ingredient"];
+                };
+            };
+        };
+    };
     IngredientsController_update: {
         parameters: {
             query?: never;
@@ -820,6 +1104,8 @@ export interface operations {
             query?: {
                 page?: number;
                 limit?: number;
+                /** @description true = seulement les siens, y compris ceux acceptés au catalogue */
+                mine?: boolean;
                 /** @description true = repas sans ingrédient */
                 incomplete?: boolean;
                 /** @description Filtre par tag, normalisé comme à l’écriture */
@@ -882,6 +1168,155 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TagCountDto"][];
                 };
+            };
+        };
+    };
+    MealsController_pending: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingMealDto"][];
+                };
+            };
+        };
+    };
+    MealsController_countPending: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PendingCountDto"];
+                };
+            };
+        };
+    };
+    MealsController_copy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealDto"];
+                };
+            };
+        };
+    };
+    MealsController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealDto"];
+                };
+            };
+        };
+    };
+    MealsController_withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealDto"];
+                };
+            };
+        };
+    };
+    MealsController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveMealDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealDto"];
+                };
+            };
+        };
+    };
+    MealsController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectMealDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

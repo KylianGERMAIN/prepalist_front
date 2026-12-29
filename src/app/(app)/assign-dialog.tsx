@@ -29,7 +29,6 @@ export function AssignDialog({
   slot,
   when,
   next,
-  canCreateMeals = false,
   onAssign,
   onAway,
   trigger,
@@ -37,7 +36,6 @@ export function AssignDialog({
   slot: PlanSlot;
   /** « Ce soir », « Demain midi »… */
   when: string;
-  canCreateMeals?: boolean;
   /** Absent : dernier créneau du plan, rien après. */
   next?: NextSlotInfo;
   onAssign: (slot: PlanSlot, meal: MealSummary, servings: number, alsoNext: boolean) => void;
@@ -87,7 +85,6 @@ export function AssignDialog({
               label={selected?.name}
               onSelect={setSelected}
               focusAfterSelect={submitRef}
-              canCreate={canCreateMeals}
             />
             {selected ? (
               <MealDetailsDialog

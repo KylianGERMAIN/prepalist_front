@@ -12,7 +12,6 @@ export function SlotPanel({
   slot,
   when,
   next,
-  canCreateMeals,
   suggesting,
   moving,
   onSuggest,
@@ -27,7 +26,6 @@ export function SlotPanel({
   /** « Ce soir », « Demain midi »… */
   when: string;
   next?: NextSlotInfo;
-  canCreateMeals: boolean;
   suggesting: boolean;
   moving: boolean;
   onSuggest: () => void;
@@ -48,7 +46,6 @@ export function SlotPanel({
       slot={slot}
       when={when}
       next={next}
-      canCreateMeals={canCreateMeals}
       onAssign={onAssign}
       onAway={onAway}
       trigger={
