@@ -21,7 +21,7 @@ next-themes (dark mode). pnpm.
 
 ## Prérequis
 
-- Node 22, pnpm.
+- Node 24 (>= 24.15), pnpm.
 - Le **back NestJS** (`prepalist_api`) lancé et accessible (Swagger sur `/docs-json` pour la
   génération de types).
 
