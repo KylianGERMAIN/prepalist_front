@@ -7,6 +7,12 @@ et le projet respecte le [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-29
+
+### Corrigé
+
+- **Page d'accueil** : le texte n'est plus coupé à droite sur les petits téléphones.
+
 ## [0.7.0] - 2026-12-29
 
 **Requiert l'API 0.7.0, à déployer avant.**

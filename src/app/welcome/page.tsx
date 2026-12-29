@@ -41,7 +41,7 @@ export default function WelcomePage() {
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-12 pb-20 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 lg:pt-10 lg:pb-28">
+        <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 pt-12 pb-20 sm:px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14 lg:pt-10 lg:pb-28">
           <div>
             <h1 className="text-6xl leading-[0.95] font-semibold tracking-tighter text-balance sm:text-7xl lg:text-8xl">
               On mange quoi&nbsp;? C’est réglé<span className="text-accent">.</span>
@@ -69,7 +69,7 @@ export default function WelcomePage() {
         </section>
 
         <section className="border-y bg-sidebar">
-          <div className="mx-auto grid max-w-6xl items-center gap-14 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:py-28">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:py-28">
             <div>
               <h2 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Le hasard, mais bien élevé.</h2>
               <dl className="mt-10 space-y-7">
